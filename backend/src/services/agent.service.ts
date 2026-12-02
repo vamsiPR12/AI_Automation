@@ -134,19 +134,71 @@ async function checkPropertyAvailability(
 };
 
 
+async function executeToolCall(call: {
+  name: string;
+  arguments: string;
+  call_id: string;
+}) {
+  try {
+    if (call.name === "check_property_availability") {
+      const args = JSON.parse(call.arguments);
+
+      if (
+        typeof args.property_type !== "string" ||
+        typeof args.location !== "string"
+      ) {
+        throw new Error("Invalid property availability arguments");
+      }
+
+      const result = await checkPropertyAvailability(
+        args.property_type,
+        args.location
+      );
+
+      return {
+        type: "function_call_output" as const,
+        call_id: call.call_id,
+        output: JSON.stringify(result),
+      };
+    }
+
+    throw new Error(`Unknown tool: ${call.name}`);
+  } catch (error) {
+    console.error(`Tool execution failed: ${call.name}`, error);
+
+    return {
+      type: "function_call_output" as const,
+      call_id: call.call_id,
+      output: JSON.stringify({
+        success: false,
+        error: "Tool execution failed",
+      }),
+    };
+  }
+}
+
+
+
 export async function runAgent(
   message: string,
   previousResponseId?: string
 ) {
-  // 1. Send customer message to OpenAI
+  const totalStartTime = Date.now();
+  const MAX_TOOL_ROUNDS = 5;
+  let toolRound = 0;
+
+  // First request to OpenAI
   let response = await openai.responses.create({
     model: process.env.OPENAI_MODEL!,
+    reasoning: {
+  effort: "low",
+},
     instructions: systemPrompt,
     ...(previousResponseId
       ? { previous_response_id: previousResponseId }
       : {}),
     input: message,
-    tools: tools,
+    tools,
     text: {
       format: {
         type: "json_schema",
@@ -157,41 +209,51 @@ export async function runAgent(
     },
   });
 
-  // 2. Find function calls
-  const functionCalls = response.output.filter(
-    (item) => item.type === "function_call"
+  console.log(
+    "First OpenAI response:",
+    Date.now() - totalStartTime,
+    "ms"
   );
 
-  // 3. Execute function calls
-  if (functionCalls.length > 0) {
-    const toolOutputs = await Promise.all(
-      functionCalls.map(async (call) => {
-        if (call.name === "check_property_availability") {
-          const args = JSON.parse(call.arguments);
-
-          const result = await checkPropertyAvailability(
-            args.property_type,
-            args.location
-          );
-
-          return {
-            type: "function_call_output" as const,
-            call_id: call.call_id,
-            output: JSON.stringify(result),
-          };
-        }
-
-        throw new Error(`Unknown tool: ${call.name}`);
-      })
+  // Continue while OpenAI requests function calls
+  while (true) {
+    const functionCalls = response.output.filter(
+      (item) => item.type === "function_call"
     );
 
-    // 4. Send tool results back to OpenAI
+    // No more function calls: AI has finished
+    if (functionCalls.length === 0) {
+      break;
+    }
+
+    // Prevent endless function-calling loops
+    if (toolRound >= MAX_TOOL_ROUNDS) {
+      throw new Error("Maximum tool-call rounds exceeded");
+    }
+
+    toolRound++;
+
+    // Execute all requested functions
+    const toolOutputs = await Promise.all(
+      functionCalls.map((call) => executeToolCall(call))
+    );
+
+    console.log(
+      `Tool execution round ${toolRound}:`,
+      Date.now() - totalStartTime,
+      "ms elapsed"
+    );
+
+    // Send tool results back to OpenAI
     response = await openai.responses.create({
       model: process.env.OPENAI_MODEL!,
+      reasoning: {
+  effort: "low",
+},
       instructions: systemPrompt,
       previous_response_id: response.id,
       input: toolOutputs,
-      tools: tools,
+      tools,
       text: {
         format: {
           type: "json_schema",
@@ -201,16 +263,42 @@ export async function runAgent(
         },
       },
     });
+
+    // Measure follow-up OpenAI response
+    console.log(
+      `OpenAI response after tool round ${toolRound}:`,
+      Date.now() - totalStartTime,
+      "ms elapsed"
+    );
   }
 
-  // 5. Return the final result
-  const result = JSON.parse(response.output_text);
+  // Print total execution time only once
+  console.log(
+    "Total AI execution time:",
+    Date.now() - totalStartTime,
+    "ms"
+  );
+
+  // Parse final structured response
+  if (!response.output_text) {
+    throw new Error("AI returned an empty response");
+  }
+
+  let result;
+
+  try {
+    result = JSON.parse(response.output_text);
+  } catch {
+    throw new Error("AI returned invalid JSON");
+  }
 
   return {
     responseId: response.id,
     result,
   };
-};
+}
+
+
 
 
 
