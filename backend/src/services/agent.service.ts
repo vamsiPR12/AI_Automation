@@ -93,6 +93,32 @@ const customerSchema = {
   additionalProperties: false,
 };
 
+function calculateLeadStatus(lead: {
+  location: string | null;
+  budget_inr: number | null;
+  property_type: string | null;
+}) {
+  if (
+    lead.location?.trim() &&
+    lead.budget_inr !== null &&
+    lead.budget_inr > 0 &&
+    lead.property_type?.trim()
+  ) {
+    return "qualified";
+  }
+
+  if (
+    lead.location?.trim() ||
+    (lead.budget_inr !== null && lead.budget_inr > 0) ||
+    lead.property_type?.trim()
+  ) {
+    return "interested";
+  }
+
+  return "new";
+}
+
+
 // Tools available to the AI agent
 const tools = [
   {
@@ -291,7 +317,7 @@ export async function runAgent(
   } catch {
     throw new Error("AI returned invalid JSON");
   }
-
+  result.lead_status = calculateLeadStatus(result);
   return {
     responseId: response.id,
     result,
