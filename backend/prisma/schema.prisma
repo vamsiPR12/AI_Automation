@@ -1,0 +1,23 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Lead {
+  id           String   @id @default(uuid())
+  sessionId    String   @unique
+  customerName String?
+  budgetInr    Int?
+  location     String?
+  propertyType String?
+  leadStatus   String   @default("new")
+  leadScore    Int      @default(0)
+  leadPriority String   @default("low")
+  nextQuestion String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}

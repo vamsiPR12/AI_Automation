@@ -119,6 +119,53 @@ function calculateLeadStatus(lead: {
 }
 
 
+
+function calculateLeadScore(lead: {
+  customer_name: string | null;
+  location: string | null;
+  budget_inr: number | null;
+  property_type: string | null;
+  lead_status: string;
+}) {
+  let score = 0;
+
+  if (lead.location?.trim()) {
+    score += 25;
+  }
+
+  if (lead.budget_inr !== null && lead.budget_inr > 0) {
+    score += 25;
+  }
+
+  if (lead.property_type?.trim()) {
+    score += 25;
+  }
+
+  if (lead.customer_name?.trim()) {
+    score += 10;
+  }
+
+  if (lead.lead_status === "qualified") {
+    score += 15;
+  }
+
+  let priority: "low" | "medium" | "high";
+
+  if (score <= 30) {
+    priority = "low";
+  } else if (score <= 70) {
+    priority = "medium";
+  } else {
+    priority = "high";
+  }
+
+  return {
+    score,
+    priority,
+  };
+}
+
+
 // Tools available to the AI agent
 const tools = [
   {
@@ -318,6 +365,9 @@ export async function runAgent(
     throw new Error("AI returned invalid JSON");
   }
   result.lead_status = calculateLeadStatus(result);
+  const leadScoring = calculateLeadScore(result);
+  result.lead_score = leadScoring.score;
+  result.lead_priority = leadScoring.priority;
   return {
     responseId: response.id,
     result,

@@ -1,3 +1,4 @@
+import { saveLead } from "../services/lead.service.js";
 import "dotenv/config";
 import { Router } from "express";
 import type { Request, Response } from "express";
@@ -8,10 +9,11 @@ import {cleanupExpiredSessions,getConversation,
 
 const router = Router();
 
+
 router.post("/chat", async (req: Request, res: Response) => {
   try {
-    // Clean up expired sessions before processing the request
-      cleanupExpiredSessions();
+    cleanupExpiredSessions();
+
     const { message, sessionId } = req.body ?? {};
 
     if (typeof message !== "string" || !message.trim()) {
@@ -21,48 +23,73 @@ router.post("/chat", async (req: Request, res: Response) => {
       });
     }
 
-      if (typeof sessionId !== "string" || !sessionId.trim()) {
+    if (typeof sessionId !== "string" || !sessionId.trim()) {
       return res.status(400).json({
         success: false,
         error: "Session ID is required",
       });
     }
- 
-// Retrieve the existing conversation session
-const existingSession = getConversation(sessionId);
-const previousResponseId = existingSession?.responseId;
-// Check whether the session has expired
 
-// Execute AI agent service
-const { responseId, result } = await runAgent(
-  message.trim(),
-  previousResponseId
-);
+    // Retrieve existing conversation
+    const existingSession = getConversation(sessionId);
+    const previousResponseId = existingSession?.responseId;
 
-// Save latest conversation response
-saveConversation(sessionId, responseId);
+    // Execute AI agent
+    const { responseId, result } = await runAgent(
+      message.trim(),
+      previousResponseId
+    );
 
-return res.status(200).json({
-  success: true,
-  sessionId: sessionId,
-  reply: result.reply,
-  lead: {
-    customer_name: result.customer_name,
-    budget_inr: result.budget_inr,
-    location: result.location,
-    property_type: result.property_type,
-    lead_status: result.lead_status,
-    next_question: result.next_question,
-  },
-});
+    // Save conversation memory
+    saveConversation(sessionId, responseId);
+
+    // Save or update lead in PostgreSQL
+    try {
+      await saveLead({
+        sessionId,
+        customer_name: result.customer_name,
+        budget_inr: result.budget_inr,
+        location: result.location,
+        property_type: result.property_type,
+        lead_status: result.lead_status,
+        lead_score: result.lead_score,
+        lead_priority: result.lead_priority,
+        next_question: result.next_question,
+      });
+    } catch (databaseError) {
+      console.error("Lead persistence error:", databaseError);
+
+      return res.status(500).json({
+        success: false,
+        error: "AI response generated, but lead could not be saved",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      sessionId,
+      reply: result.reply,
+      lead: {
+        customer_name: result.customer_name,
+        budget_inr: result.budget_inr,
+        location: result.location,
+        property_type: result.property_type,
+        lead_status: result.lead_status,
+        lead_score: result.lead_score,
+        lead_priority: result.lead_priority,
+        next_question: result.next_question,
+      },
+    });
   } catch (error) {
-    console.error("OpenAI error:", error);
+    console.error("AI agent error:", error);
+
     return res.status(502).json({
       success: false,
       error: "AI service temporarily unavailable",
     });
   }
 });
+
 
 
 router.delete(
