@@ -1,3 +1,23 @@
-node_modules/
-dist/
+# Environment secrets
 .env
+.env.*
+
+# Allow example environment file
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Generated Prisma Client
+src/generated/
+generated/
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db

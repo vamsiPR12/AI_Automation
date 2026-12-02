@@ -46,18 +46,104 @@ export async function saveLead(data: LeadData) {
   return lead;
 }
 
-export async function getLeadBySessionId(sessionId: string) {
+
+export interface LeadFilters {
+  page: number;
+  limit: number;
+  status?: string;
+  priority?: string;
+  search?: string;
+}
+
+export async function getAllLeads(filters: LeadFilters) {
+  const { page, limit, status, priority, search } = filters;
+
+  const where = {
+    ...(status ? { leadStatus: status } : {}),
+    ...(priority ? { leadPriority: priority } : {}),
+    ...(search
+      ? {
+          OR: [
+            {
+              customerName: {
+                contains: search,
+                mode: "insensitive" as const,
+              },
+            },
+            {
+              location: {
+                contains: search,
+                mode: "insensitive" as const,
+              },
+            },
+          ],
+        }
+      : {}),
+  };
+
+  const [leads, total] = await prisma.$transaction([
+    prisma.lead.findMany({
+      where,
+      orderBy: {
+        createdAt: "desc",
+      },
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+    prisma.lead.count({ where }),
+  ]);
+
+  return {
+    leads,
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+    },
+  };
+}
+
+export async function getLeadById(id: string) {
   return prisma.lead.findUnique({
-    where: {
-      sessionId,
+    where: { id },
+  });
+}
+
+export interface UpdateLeadData {
+  customerName?: string | null;
+  budgetInr?: number | null;
+  location?: string | null;
+  propertyType?: string | null;
+  nextQuestion?: string | null;
+}
+
+export async function updateLead(
+  id: string,
+  data: UpdateLeadData
+) {
+  return prisma.lead.update({
+    where: { id },
+    data,
+  });
+}
+
+export async function updateLeadStatus(
+  id: string,
+  status: string
+) {
+  return prisma.lead.update({
+    where: { id },
+    data: {
+      leadStatus: status,
     },
   });
 }
 
-export async function getAllLeads() {
-  return prisma.lead.findMany({
-    orderBy: {
-      createdAt: "desc",
-    },
+export async function deleteLead(id: string) {
+  return prisma.lead.delete({
+    where: { id },
   });
 }
+
+
