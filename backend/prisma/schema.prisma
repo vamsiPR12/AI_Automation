@@ -7,6 +7,19 @@ datasource db {
   provider = "postgresql"
 }
 
+model LeadActivity {
+  id             String   @id @default(uuid())
+  leadId         String
+  previousStatus String?
+  newStatus      String
+  changedAt      DateTime @default(now())
+
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([leadId])
+  @@index([changedAt])
+}
+
 model Lead {
   id           String   @id @default(uuid())
   sessionId    String   @unique
@@ -21,4 +34,5 @@ model Lead {
   nextQuestion String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+  activities LeadActivity[]
 }

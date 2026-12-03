@@ -7,6 +7,7 @@ import {
   updateLead,
   updateLeadStatus,
   deleteLead,
+  getLeadActivities,
 } from "../services/lead.service.js";
 
 
@@ -296,6 +297,43 @@ router.delete("/:id", async (req: Request, res: Response) => {
     }
 
     return res.status(500).json({ success: false, error: "Unable to delete lead" });
+  }
+});
+
+
+
+router.get("/:id/activities", async (req: Request, res: Response) => {
+  try {
+    const id = req.params.id;
+
+    if (typeof id !== "string" || !isValidUuid(id)) {
+      return res.status(400).json({
+        success: false,
+        error: "Valid lead UUID is required",
+      });
+    }
+
+    const activities = await getLeadActivities(id);
+
+    if (activities === null) {
+      return res.status(404).json({
+        success: false,
+        error: "Lead not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      totalActivities: activities.length,
+      activities,
+    });
+  } catch (error) {
+    console.error("Get lead activities error:", error);
+
+    return res.status(500).json({
+      success: false,
+      error: "Unable to retrieve lead activities",
+    });
   }
 });
 

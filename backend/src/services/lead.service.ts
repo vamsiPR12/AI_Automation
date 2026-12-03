@@ -130,22 +130,80 @@ export async function updateLead(
   });
 }
 
+
 export async function updateLeadStatus(
   id: string,
   status: string
 ) {
-  return prisma.lead.update({
-    where: { id },
-    data: {
-      leadStatus: status,
-    },
+  return prisma.$transaction(async (tx) => {
+    // 1. Find the existing lead
+    const existingLead = await tx.lead.findUnique({
+      where: { id },
+    });
+
+    if (!existingLead) {
+      throw new Error("LEAD_NOT_FOUND");
+    }
+
+    // 2. Avoid recording duplicate status changes
+    if (existingLead.leadStatus === status) {
+      return existingLead;
+    }
+
+    // 3. Update lead status
+    const updatedLead = await tx.lead.update({
+      where: { id },
+      data: {
+        leadStatus: status,
+      },
+    });
+
+    // 4. Record status change
+    await tx.leadActivity.create({
+      data: {
+        leadId: id,
+        previousStatus: existingLead.leadStatus,
+        newStatus: status,
+      },
+    });
+
+    // 5. Return updated lead
+    return updatedLead;
   });
 }
+
 
 export async function deleteLead(id: string) {
   return prisma.lead.delete({
     where: { id },
   });
 }
+
+
+
+export async function getLeadActivities(leadId: string) {
+  // Check whether the lead exists
+  const lead = await prisma.lead.findUnique({
+    where: { id: leadId },
+    select: { id: true },
+  });
+
+  if (!lead) {
+    return null;
+  }
+
+  // Retrieve activity history
+  const activities = await prisma.leadActivity.findMany({
+    where: {
+      leadId,
+    },
+    orderBy: {
+      changedAt: "desc",
+    },
+  });
+
+  return activities;
+}
+
 
 
