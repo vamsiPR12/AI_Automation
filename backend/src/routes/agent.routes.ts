@@ -9,27 +9,49 @@ import {cleanupExpiredSessions,getConversation,
 
 const router = Router();
 
+const allowedLeadSources = [
+  "website",
+  "phone",
+  "whatsapp",
+  "referral",
+  "social_media",
+  "unknown",
+];
+
 
 router.post("/chat", async (req: Request, res: Response) => {
   try {
     cleanupExpiredSessions();
 
-    const { message, sessionId } = req.body ?? {};
+    const { message, sessionId, leadSource } = req.body ?? {};
 
-    if (typeof message !== "string" || !message.trim()) {
-      return res.status(400).json({
-        success: false,
-        error: "Message is required",
-      });
-    }
+// 1. Validate message
+if (typeof message !== "string" || !message.trim()) {
+  return res.status(400).json({
+    success: false,
+    error: "Message is required",
+  });
+}
 
-    if (typeof sessionId !== "string" || !sessionId.trim()) {
-      return res.status(400).json({
-        success: false,
-        error: "Session ID is required",
-      });
-    }
+// 2. Validate session ID
+if (typeof sessionId !== "string" || !sessionId.trim()) {
+  return res.status(400).json({
+    success: false,
+    error: "Session ID is required",
+  });
+}
 
+// 3. Validate lead source
+if (
+  leadSource !== undefined &&
+  (typeof leadSource !== "string" ||
+    !allowedLeadSources.includes(leadSource))
+) {
+  return res.status(400).json({
+    success: false,
+    error: `Lead source must be one of: ${allowedLeadSources.join(", ")}`,
+  });
+}
     // Retrieve existing conversation
     const existingSession = getConversation(sessionId);
     const previousResponseId = existingSession?.responseId;
@@ -43,19 +65,22 @@ router.post("/chat", async (req: Request, res: Response) => {
     // Save conversation memory
     saveConversation(sessionId, responseId);
 
+
+    let savedLead: Awaited<ReturnType<typeof saveLead>>;
     // Save or update lead in PostgreSQL
     try {
-      await saveLead({
-        sessionId,
-        customer_name: result.customer_name,
-        budget_inr: result.budget_inr,
-        location: result.location,
-        property_type: result.property_type,
-        lead_status: result.lead_status,
-        lead_score: result.lead_score,
-        lead_priority: result.lead_priority,
-        next_question: result.next_question,
-      });
+      savedLead = await saveLead({
+  sessionId,
+  customer_name: result.customer_name,
+  budget_inr: result.budget_inr,
+  location: result.location,
+  property_type: result.property_type,
+  lead_status: result.lead_status,
+  lead_score: result.lead_score,
+  lead_priority: result.lead_priority,
+  lead_source: leadSource ?? "unknown",
+  next_question: result.next_question,
+});
     } catch (databaseError) {
       console.error("Lead persistence error:", databaseError);
 
@@ -77,6 +102,7 @@ router.post("/chat", async (req: Request, res: Response) => {
         lead_status: result.lead_status,
         lead_score: result.lead_score,
         lead_priority: result.lead_priority,
+        lead_source: savedLead.leadSource,
         next_question: result.next_question,
       },
     });

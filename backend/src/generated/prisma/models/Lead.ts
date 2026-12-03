@@ -46,6 +46,7 @@ export type LeadMinAggregateOutputType = {
   leadStatus: string | null
   leadScore: number | null
   leadPriority: string | null
+  leadSource: string | null
   nextQuestion: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -61,6 +62,7 @@ export type LeadMaxAggregateOutputType = {
   leadStatus: string | null
   leadScore: number | null
   leadPriority: string | null
+  leadSource: string | null
   nextQuestion: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -76,6 +78,7 @@ export type LeadCountAggregateOutputType = {
   leadStatus: number
   leadScore: number
   leadPriority: number
+  leadSource: number
   nextQuestion: number
   createdAt: number
   updatedAt: number
@@ -103,6 +106,7 @@ export type LeadMinAggregateInputType = {
   leadStatus?: true
   leadScore?: true
   leadPriority?: true
+  leadSource?: true
   nextQuestion?: true
   createdAt?: true
   updatedAt?: true
@@ -118,6 +122,7 @@ export type LeadMaxAggregateInputType = {
   leadStatus?: true
   leadScore?: true
   leadPriority?: true
+  leadSource?: true
   nextQuestion?: true
   createdAt?: true
   updatedAt?: true
@@ -133,6 +138,7 @@ export type LeadCountAggregateInputType = {
   leadStatus?: true
   leadScore?: true
   leadPriority?: true
+  leadSource?: true
   nextQuestion?: true
   createdAt?: true
   updatedAt?: true
@@ -235,6 +241,7 @@ export type LeadGroupByOutputType = {
   leadStatus: string
   leadScore: number
   leadPriority: string
+  leadSource: string
   nextQuestion: string | null
   createdAt: Date
   updatedAt: Date
@@ -273,6 +280,7 @@ export type LeadWhereInput = {
   leadStatus?: Prisma.StringFilter<"Lead"> | string
   leadScore?: Prisma.IntFilter<"Lead"> | number
   leadPriority?: Prisma.StringFilter<"Lead"> | string
+  leadSource?: Prisma.StringFilter<"Lead"> | string
   nextQuestion?: Prisma.StringNullableFilter<"Lead"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Lead"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Lead"> | Date | string
@@ -288,6 +296,7 @@ export type LeadOrderByWithRelationInput = {
   leadStatus?: Prisma.SortOrder
   leadScore?: Prisma.SortOrder
   leadPriority?: Prisma.SortOrder
+  leadSource?: Prisma.SortOrder
   nextQuestion?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -306,6 +315,7 @@ export type LeadWhereUniqueInput = Prisma.AtLeast<{
   leadStatus?: Prisma.StringFilter<"Lead"> | string
   leadScore?: Prisma.IntFilter<"Lead"> | number
   leadPriority?: Prisma.StringFilter<"Lead"> | string
+  leadSource?: Prisma.StringFilter<"Lead"> | string
   nextQuestion?: Prisma.StringNullableFilter<"Lead"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Lead"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Lead"> | Date | string
@@ -321,6 +331,7 @@ export type LeadOrderByWithAggregationInput = {
   leadStatus?: Prisma.SortOrder
   leadScore?: Prisma.SortOrder
   leadPriority?: Prisma.SortOrder
+  leadSource?: Prisma.SortOrder
   nextQuestion?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -344,6 +355,7 @@ export type LeadScalarWhereWithAggregatesInput = {
   leadStatus?: Prisma.StringWithAggregatesFilter<"Lead"> | string
   leadScore?: Prisma.IntWithAggregatesFilter<"Lead"> | number
   leadPriority?: Prisma.StringWithAggregatesFilter<"Lead"> | string
+  leadSource?: Prisma.StringWithAggregatesFilter<"Lead"> | string
   nextQuestion?: Prisma.StringNullableWithAggregatesFilter<"Lead"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Lead"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Lead"> | Date | string
@@ -359,6 +371,7 @@ export type LeadCreateInput = {
   leadStatus?: string
   leadScore?: number
   leadPriority?: string
+  leadSource?: string
   nextQuestion?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -374,6 +387,7 @@ export type LeadUncheckedCreateInput = {
   leadStatus?: string
   leadScore?: number
   leadPriority?: string
+  leadSource?: string
   nextQuestion?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -389,6 +403,7 @@ export type LeadUpdateInput = {
   leadStatus?: Prisma.StringFieldUpdateOperationsInput | string
   leadScore?: Prisma.IntFieldUpdateOperationsInput | number
   leadPriority?: Prisma.StringFieldUpdateOperationsInput | string
+  leadSource?: Prisma.StringFieldUpdateOperationsInput | string
   nextQuestion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -404,6 +419,7 @@ export type LeadUncheckedUpdateInput = {
   leadStatus?: Prisma.StringFieldUpdateOperationsInput | string
   leadScore?: Prisma.IntFieldUpdateOperationsInput | number
   leadPriority?: Prisma.StringFieldUpdateOperationsInput | string
+  leadSource?: Prisma.StringFieldUpdateOperationsInput | string
   nextQuestion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -419,6 +435,7 @@ export type LeadCreateManyInput = {
   leadStatus?: string
   leadScore?: number
   leadPriority?: string
+  leadSource?: string
   nextQuestion?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -434,6 +451,7 @@ export type LeadUpdateManyMutationInput = {
   leadStatus?: Prisma.StringFieldUpdateOperationsInput | string
   leadScore?: Prisma.IntFieldUpdateOperationsInput | number
   leadPriority?: Prisma.StringFieldUpdateOperationsInput | string
+  leadSource?: Prisma.StringFieldUpdateOperationsInput | string
   nextQuestion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -449,6 +467,7 @@ export type LeadUncheckedUpdateManyInput = {
   leadStatus?: Prisma.StringFieldUpdateOperationsInput | string
   leadScore?: Prisma.IntFieldUpdateOperationsInput | number
   leadPriority?: Prisma.StringFieldUpdateOperationsInput | string
+  leadSource?: Prisma.StringFieldUpdateOperationsInput | string
   nextQuestion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -464,6 +483,7 @@ export type LeadCountOrderByAggregateInput = {
   leadStatus?: Prisma.SortOrder
   leadScore?: Prisma.SortOrder
   leadPriority?: Prisma.SortOrder
+  leadSource?: Prisma.SortOrder
   nextQuestion?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -484,6 +504,7 @@ export type LeadMaxOrderByAggregateInput = {
   leadStatus?: Prisma.SortOrder
   leadScore?: Prisma.SortOrder
   leadPriority?: Prisma.SortOrder
+  leadSource?: Prisma.SortOrder
   nextQuestion?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -499,6 +520,7 @@ export type LeadMinOrderByAggregateInput = {
   leadStatus?: Prisma.SortOrder
   leadScore?: Prisma.SortOrder
   leadPriority?: Prisma.SortOrder
+  leadSource?: Prisma.SortOrder
   nextQuestion?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -549,6 +571,7 @@ export type LeadSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   leadStatus?: boolean
   leadScore?: boolean
   leadPriority?: boolean
+  leadSource?: boolean
   nextQuestion?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -564,6 +587,7 @@ export type LeadSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   leadStatus?: boolean
   leadScore?: boolean
   leadPriority?: boolean
+  leadSource?: boolean
   nextQuestion?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -579,6 +603,7 @@ export type LeadSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   leadStatus?: boolean
   leadScore?: boolean
   leadPriority?: boolean
+  leadSource?: boolean
   nextQuestion?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -594,12 +619,13 @@ export type LeadSelectScalar = {
   leadStatus?: boolean
   leadScore?: boolean
   leadPriority?: boolean
+  leadSource?: boolean
   nextQuestion?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type LeadOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sessionId" | "customerName" | "budgetInr" | "location" | "propertyType" | "leadStatus" | "leadScore" | "leadPriority" | "nextQuestion" | "createdAt" | "updatedAt", ExtArgs["result"]["lead"]>
+export type LeadOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sessionId" | "customerName" | "budgetInr" | "location" | "propertyType" | "leadStatus" | "leadScore" | "leadPriority" | "leadSource" | "nextQuestion" | "createdAt" | "updatedAt", ExtArgs["result"]["lead"]>
 
 export type $LeadPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Lead"
@@ -614,6 +640,7 @@ export type $LeadPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     leadStatus: string
     leadScore: number
     leadPriority: string
+    leadSource: string
     nextQuestion: string | null
     createdAt: Date
     updatedAt: Date
@@ -1049,6 +1076,7 @@ export interface LeadFieldRefs {
   readonly leadStatus: Prisma.FieldRef<"Lead", 'String'>
   readonly leadScore: Prisma.FieldRef<"Lead", 'Int'>
   readonly leadPriority: Prisma.FieldRef<"Lead", 'String'>
+  readonly leadSource: Prisma.FieldRef<"Lead", 'String'>
   readonly nextQuestion: Prisma.FieldRef<"Lead", 'String'>
   readonly createdAt: Prisma.FieldRef<"Lead", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Lead", 'DateTime'>

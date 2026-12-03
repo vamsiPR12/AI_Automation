@@ -80,6 +80,7 @@ export const LeadScalarFieldEnum = {
   leadStatus: 'leadStatus',
   leadScore: 'leadScore',
   leadPriority: 'leadPriority',
+  leadSource: 'leadSource',
   nextQuestion: 'nextQuestion',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

@@ -10,6 +10,7 @@ export interface LeadData {
   lead_status: string;
   lead_score: number;
   lead_priority: string;
+  lead_source?: string;
   next_question: string | null;
 }
 
@@ -29,6 +30,7 @@ export async function saveLead(data: LeadData) {
       leadScore: data.lead_score,
       leadPriority: data.lead_priority,
       nextQuestion: data.next_question,
+      leadSource: data.lead_source ?? "unknown",
     },
 
     update: {
