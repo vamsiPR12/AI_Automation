@@ -47,6 +47,11 @@ export { Prisma }
  */
 export type LeadActivity = Prisma.LeadActivityModel
 /**
+ * Model LeadFollowUp
+ * 
+ */
+export type LeadFollowUp = Prisma.LeadFollowUpModel
+/**
  * Model Lead
  * 
  */

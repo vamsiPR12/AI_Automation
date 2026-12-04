@@ -398,6 +398,7 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 export const ModelName = {
   LeadActivity: 'LeadActivity',
+  LeadFollowUp: 'LeadFollowUp',
   Lead: 'Lead'
 } as const
 
@@ -414,7 +415,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "leadActivity" | "lead"
+    modelProps: "leadActivity" | "leadFollowUp" | "lead"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -489,6 +490,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.LeadActivityCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.LeadActivityCountAggregateOutputType> | number
+        }
+      }
+    }
+    LeadFollowUp: {
+      payload: Prisma.$LeadFollowUpPayload<ExtArgs>
+      fields: Prisma.LeadFollowUpFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LeadFollowUpFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadFollowUpPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LeadFollowUpFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadFollowUpPayload>
+        }
+        findFirst: {
+          args: Prisma.LeadFollowUpFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadFollowUpPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LeadFollowUpFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadFollowUpPayload>
+        }
+        findMany: {
+          args: Prisma.LeadFollowUpFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadFollowUpPayload>[]
+        }
+        create: {
+          args: Prisma.LeadFollowUpCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadFollowUpPayload>
+        }
+        createMany: {
+          args: Prisma.LeadFollowUpCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LeadFollowUpCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadFollowUpPayload>[]
+        }
+        delete: {
+          args: Prisma.LeadFollowUpDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadFollowUpPayload>
+        }
+        update: {
+          args: Prisma.LeadFollowUpUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadFollowUpPayload>
+        }
+        deleteMany: {
+          args: Prisma.LeadFollowUpDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LeadFollowUpUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LeadFollowUpUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadFollowUpPayload>[]
+        }
+        upsert: {
+          args: Prisma.LeadFollowUpUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LeadFollowUpPayload>
+        }
+        aggregate: {
+          args: Prisma.LeadFollowUpAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLeadFollowUp>
+        }
+        groupBy: {
+          args: Prisma.LeadFollowUpGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LeadFollowUpGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LeadFollowUpCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LeadFollowUpCountAggregateOutputType> | number
         }
       }
     }
@@ -614,6 +689,20 @@ export const LeadActivityScalarFieldEnum = {
 } as const
 
 export type LeadActivityScalarFieldEnum = (typeof LeadActivityScalarFieldEnum)[keyof typeof LeadActivityScalarFieldEnum]
+
+
+export const LeadFollowUpScalarFieldEnum = {
+  id: 'id',
+  leadId: 'leadId',
+  scheduledAt: 'scheduledAt',
+  notes: 'notes',
+  status: 'status',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LeadFollowUpScalarFieldEnum = (typeof LeadFollowUpScalarFieldEnum)[keyof typeof LeadFollowUpScalarFieldEnum]
 
 
 export const LeadScalarFieldEnum = {
@@ -872,6 +961,7 @@ export interface PrismaClientOptionsWithAdapter extends PrismaClientBaseOptions 
 export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaClientOptionsWithAdapter
 export type GlobalOmitConfig = {
   leadActivity?: Prisma.LeadActivityOmit
+  leadFollowUp?: Prisma.LeadFollowUpOmit
   lead?: Prisma.LeadOmit
 }
 

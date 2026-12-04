@@ -285,6 +285,7 @@ export type LeadWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Lead"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Lead"> | Date | string
   activities?: Prisma.LeadActivityListRelationFilter
+  followUps?: Prisma.LeadFollowUpListRelationFilter
 }
 
 export type LeadOrderByWithRelationInput = {
@@ -302,6 +303,7 @@ export type LeadOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   activities?: Prisma.LeadActivityOrderByRelationAggregateInput
+  followUps?: Prisma.LeadFollowUpOrderByRelationAggregateInput
 }
 
 export type LeadWhereUniqueInput = Prisma.AtLeast<{
@@ -322,6 +324,7 @@ export type LeadWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Lead"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Lead"> | Date | string
   activities?: Prisma.LeadActivityListRelationFilter
+  followUps?: Prisma.LeadFollowUpListRelationFilter
 }, "id" | "sessionId">
 
 export type LeadOrderByWithAggregationInput = {
@@ -379,6 +382,7 @@ export type LeadCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   activities?: Prisma.LeadActivityCreateNestedManyWithoutLeadInput
+  followUps?: Prisma.LeadFollowUpCreateNestedManyWithoutLeadInput
 }
 
 export type LeadUncheckedCreateInput = {
@@ -396,6 +400,7 @@ export type LeadUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   activities?: Prisma.LeadActivityUncheckedCreateNestedManyWithoutLeadInput
+  followUps?: Prisma.LeadFollowUpUncheckedCreateNestedManyWithoutLeadInput
 }
 
 export type LeadUpdateInput = {
@@ -413,6 +418,7 @@ export type LeadUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activities?: Prisma.LeadActivityUpdateManyWithoutLeadNestedInput
+  followUps?: Prisma.LeadFollowUpUpdateManyWithoutLeadNestedInput
 }
 
 export type LeadUncheckedUpdateInput = {
@@ -430,6 +436,7 @@ export type LeadUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activities?: Prisma.LeadActivityUncheckedUpdateManyWithoutLeadNestedInput
+  followUps?: Prisma.LeadFollowUpUncheckedUpdateManyWithoutLeadNestedInput
 }
 
 export type LeadCreateManyInput = {
@@ -557,6 +564,20 @@ export type LeadUpdateOneRequiredWithoutActivitiesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.LeadUpdateToOneWithWhereWithoutActivitiesInput, Prisma.LeadUpdateWithoutActivitiesInput>, Prisma.LeadUncheckedUpdateWithoutActivitiesInput>
 }
 
+export type LeadCreateNestedOneWithoutFollowUpsInput = {
+  create?: Prisma.XOR<Prisma.LeadCreateWithoutFollowUpsInput, Prisma.LeadUncheckedCreateWithoutFollowUpsInput>
+  connectOrCreate?: Prisma.LeadCreateOrConnectWithoutFollowUpsInput
+  connect?: Prisma.LeadWhereUniqueInput
+}
+
+export type LeadUpdateOneRequiredWithoutFollowUpsNestedInput = {
+  create?: Prisma.XOR<Prisma.LeadCreateWithoutFollowUpsInput, Prisma.LeadUncheckedCreateWithoutFollowUpsInput>
+  connectOrCreate?: Prisma.LeadCreateOrConnectWithoutFollowUpsInput
+  upsert?: Prisma.LeadUpsertWithoutFollowUpsInput
+  connect?: Prisma.LeadWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LeadUpdateToOneWithWhereWithoutFollowUpsInput, Prisma.LeadUpdateWithoutFollowUpsInput>, Prisma.LeadUncheckedUpdateWithoutFollowUpsInput>
+}
+
 export type NullableIntFieldUpdateOperationsInput = {
   set?: number | null
   increment?: number
@@ -587,6 +608,7 @@ export type LeadCreateWithoutActivitiesInput = {
   nextQuestion?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  followUps?: Prisma.LeadFollowUpCreateNestedManyWithoutLeadInput
 }
 
 export type LeadUncheckedCreateWithoutActivitiesInput = {
@@ -603,6 +625,7 @@ export type LeadUncheckedCreateWithoutActivitiesInput = {
   nextQuestion?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  followUps?: Prisma.LeadFollowUpUncheckedCreateNestedManyWithoutLeadInput
 }
 
 export type LeadCreateOrConnectWithoutActivitiesInput = {
@@ -635,6 +658,7 @@ export type LeadUpdateWithoutActivitiesInput = {
   nextQuestion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  followUps?: Prisma.LeadFollowUpUpdateManyWithoutLeadNestedInput
 }
 
 export type LeadUncheckedUpdateWithoutActivitiesInput = {
@@ -651,6 +675,91 @@ export type LeadUncheckedUpdateWithoutActivitiesInput = {
   nextQuestion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  followUps?: Prisma.LeadFollowUpUncheckedUpdateManyWithoutLeadNestedInput
+}
+
+export type LeadCreateWithoutFollowUpsInput = {
+  id?: string
+  sessionId: string
+  customerName?: string | null
+  budgetInr?: number | null
+  location?: string | null
+  propertyType?: string | null
+  leadStatus?: string
+  leadScore?: number
+  leadPriority?: string
+  leadSource?: string
+  nextQuestion?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  activities?: Prisma.LeadActivityCreateNestedManyWithoutLeadInput
+}
+
+export type LeadUncheckedCreateWithoutFollowUpsInput = {
+  id?: string
+  sessionId: string
+  customerName?: string | null
+  budgetInr?: number | null
+  location?: string | null
+  propertyType?: string | null
+  leadStatus?: string
+  leadScore?: number
+  leadPriority?: string
+  leadSource?: string
+  nextQuestion?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  activities?: Prisma.LeadActivityUncheckedCreateNestedManyWithoutLeadInput
+}
+
+export type LeadCreateOrConnectWithoutFollowUpsInput = {
+  where: Prisma.LeadWhereUniqueInput
+  create: Prisma.XOR<Prisma.LeadCreateWithoutFollowUpsInput, Prisma.LeadUncheckedCreateWithoutFollowUpsInput>
+}
+
+export type LeadUpsertWithoutFollowUpsInput = {
+  update: Prisma.XOR<Prisma.LeadUpdateWithoutFollowUpsInput, Prisma.LeadUncheckedUpdateWithoutFollowUpsInput>
+  create: Prisma.XOR<Prisma.LeadCreateWithoutFollowUpsInput, Prisma.LeadUncheckedCreateWithoutFollowUpsInput>
+  where?: Prisma.LeadWhereInput
+}
+
+export type LeadUpdateToOneWithWhereWithoutFollowUpsInput = {
+  where?: Prisma.LeadWhereInput
+  data: Prisma.XOR<Prisma.LeadUpdateWithoutFollowUpsInput, Prisma.LeadUncheckedUpdateWithoutFollowUpsInput>
+}
+
+export type LeadUpdateWithoutFollowUpsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  sessionId?: Prisma.StringFieldUpdateOperationsInput | string
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetInr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  propertyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leadStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  leadScore?: Prisma.IntFieldUpdateOperationsInput | number
+  leadPriority?: Prisma.StringFieldUpdateOperationsInput | string
+  leadSource?: Prisma.StringFieldUpdateOperationsInput | string
+  nextQuestion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activities?: Prisma.LeadActivityUpdateManyWithoutLeadNestedInput
+}
+
+export type LeadUncheckedUpdateWithoutFollowUpsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  sessionId?: Prisma.StringFieldUpdateOperationsInput | string
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetInr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  propertyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leadStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  leadScore?: Prisma.IntFieldUpdateOperationsInput | number
+  leadPriority?: Prisma.StringFieldUpdateOperationsInput | string
+  leadSource?: Prisma.StringFieldUpdateOperationsInput | string
+  nextQuestion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activities?: Prisma.LeadActivityUncheckedUpdateManyWithoutLeadNestedInput
 }
 
 
@@ -660,10 +769,12 @@ export type LeadUncheckedUpdateWithoutActivitiesInput = {
 
 export type LeadCountOutputType = {
   activities: number
+  followUps: number
 }
 
 export type LeadCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   activities?: boolean | LeadCountOutputTypeCountActivitiesArgs
+  followUps?: boolean | LeadCountOutputTypeCountFollowUpsArgs
 }
 
 /**
@@ -683,6 +794,13 @@ export type LeadCountOutputTypeCountActivitiesArgs<ExtArgs extends runtime.Types
   where?: Prisma.LeadActivityWhereInput
 }
 
+/**
+ * LeadCountOutputType without action
+ */
+export type LeadCountOutputTypeCountFollowUpsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LeadFollowUpWhereInput
+}
+
 
 export type LeadSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -699,6 +817,7 @@ export type LeadSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   createdAt?: boolean
   updatedAt?: boolean
   activities?: boolean | Prisma.Lead$activitiesArgs<ExtArgs>
+  followUps?: boolean | Prisma.Lead$followUpsArgs<ExtArgs>
   _count?: boolean | Prisma.LeadCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["lead"]>
 
@@ -753,6 +872,7 @@ export type LeadSelectScalar = {
 export type LeadOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sessionId" | "customerName" | "budgetInr" | "location" | "propertyType" | "leadStatus" | "leadScore" | "leadPriority" | "leadSource" | "nextQuestion" | "createdAt" | "updatedAt", ExtArgs["result"]["lead"]>
 export type LeadInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   activities?: boolean | Prisma.Lead$activitiesArgs<ExtArgs>
+  followUps?: boolean | Prisma.Lead$followUpsArgs<ExtArgs>
   _count?: boolean | Prisma.LeadCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type LeadIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -762,6 +882,7 @@ export type $LeadPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   name: "Lead"
   objects: {
     activities: Prisma.$LeadActivityPayload<ExtArgs>[]
+    followUps: Prisma.$LeadFollowUpPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1172,6 +1293,7 @@ readonly fields: LeadFieldRefs;
 export interface Prisma__LeadClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   activities<T extends Prisma.Lead$activitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Lead$activitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeadActivityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  followUps<T extends Prisma.Lead$followUpsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Lead$followUpsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeadFollowUpPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1628,6 +1750,30 @@ export type Lead$activitiesArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.LeadActivityScalarFieldEnum | Prisma.LeadActivityScalarFieldEnum[]
+}
+
+/**
+ * Lead.followUps
+ */
+export type Lead$followUpsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LeadFollowUp
+   */
+  select?: Prisma.LeadFollowUpSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LeadFollowUp
+   */
+  omit?: Prisma.LeadFollowUpOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LeadFollowUpInclude<ExtArgs> | null
+  where?: Prisma.LeadFollowUpWhereInput
+  orderBy?: Prisma.LeadFollowUpOrderByWithRelationInput | Prisma.LeadFollowUpOrderByWithRelationInput[]
+  cursor?: Prisma.LeadFollowUpWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LeadFollowUpScalarFieldEnum | Prisma.LeadFollowUpScalarFieldEnum[]
 }
 
 /**

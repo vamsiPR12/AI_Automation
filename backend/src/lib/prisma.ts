@@ -16,3 +16,15 @@ const adapter = new PrismaPg({
 export const prisma = new PrismaClient({
   adapter,
 });
+
+export async function checkDatabaseConnection() {
+  const result = await prisma.$queryRaw<
+    Array<{ currentDatabase: string; currentTime: Date }>
+  >`
+    SELECT
+      current_database() AS "currentDatabase",
+      NOW() AS "currentTime"
+  `;
+
+  return result;
+}

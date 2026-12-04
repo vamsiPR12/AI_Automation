@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "LeadFollowUp" ALTER COLUMN "scheduledAt" SET DATA TYPE TIMESTAMPTZ(3);

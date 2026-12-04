@@ -20,6 +20,23 @@ model LeadActivity {
   @@index([changedAt])
 }
 
+model LeadFollowUp {
+  id          String   @id @default(uuid())
+  leadId      String
+  scheduledAt DateTime @db.Timestamptz(3)
+  notes       String?
+  status      String   @default("pending")
+  completedAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([leadId])
+  @@index([scheduledAt])
+  @@index([status])
+}
+
 model Lead {
   id           String   @id @default(uuid())
   sessionId    String   @unique
@@ -35,4 +52,5 @@ model Lead {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
   activities LeadActivity[]
+  followUps LeadFollowUp[]
 }
