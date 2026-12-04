@@ -206,4 +206,25 @@ export async function getLeadActivities(leadId: string) {
 }
 
 
+export async function getRecentLeadActivities(limit: number = 10) {
+  return prisma.leadActivity.findMany({
+    take: limit,
+    orderBy: {
+      changedAt: "desc",
+    },
+    include: {
+      lead: {
+        select: {
+          id: true,
+          customerName: true,
+          location: true,
+          leadSource: true,
+          leadStatus: true,
+        },
+      },
+    },
+  });
+}
+
+
 

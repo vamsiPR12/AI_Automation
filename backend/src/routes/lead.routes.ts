@@ -8,6 +8,7 @@ import {
   updateLeadStatus,
   deleteLead,
   getLeadActivities,
+  getRecentLeadActivities,
 } from "../services/lead.service.js";
 
 
@@ -65,6 +66,39 @@ router.get("/", async (req: Request, res: Response) => {
     return res.status(500).json({
       success: false,
       error: "Unable to retrieve leads",
+    });
+  }
+});
+
+// GET recent activities across all leads
+router.get("/recent-activities", async (req: Request, res: Response) => {
+  try {
+    const limit = Number(req.query.limit ?? 10);
+
+    if (
+      !Number.isInteger(limit) ||
+      limit < 1 ||
+      limit > 100
+    ) {
+      return res.status(400).json({
+        success: false,
+        error: "Limit must be an integer between 1 and 100",
+      });
+    }
+
+    const activities = await getRecentLeadActivities(limit);
+
+    return res.status(200).json({
+      success: true,
+      totalActivities: activities.length,
+      activities,
+    });
+  } catch (error) {
+    console.error("Recent lead activities error:", error);
+
+    return res.status(500).json({
+      success: false,
+      error: "Unable to retrieve recent lead activities",
     });
   }
 });
