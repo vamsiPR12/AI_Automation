@@ -254,7 +254,8 @@ async function executeToolCall(call: {
 
 export async function runAgent(
   message: string,
-  previousResponseId?: string
+  previousResponseId?: string,
+  businessId?: string
 ) {
   const totalStartTime = Date.now();
   const MAX_TOOL_ROUNDS = 5;

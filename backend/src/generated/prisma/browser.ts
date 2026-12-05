@@ -32,3 +32,18 @@ export type LeadFollowUp = Prisma.LeadFollowUpModel
  * 
  */
 export type Lead = Prisma.LeadModel
+/**
+ * Model ConversationSession
+ * 
+ */
+export type ConversationSession = Prisma.ConversationSessionModel
+/**
+ * Model Business
+ * 
+ */
+export type Business = Prisma.BusinessModel
+/**
+ * Model KnowledgeDocument
+ * 
+ */
+export type KnowledgeDocument = Prisma.KnowledgeDocumentModel

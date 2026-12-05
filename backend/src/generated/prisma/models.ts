@@ -11,4 +11,7 @@
 export type * from './models/LeadActivity.js'
 export type * from './models/LeadFollowUp.js'
 export type * from './models/Lead.js'
+export type * from './models/ConversationSession.js'
+export type * from './models/Business.js'
+export type * from './models/KnowledgeDocument.js'
 export type * from './commonInputTypes.js'

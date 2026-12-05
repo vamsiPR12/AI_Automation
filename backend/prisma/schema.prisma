@@ -54,3 +54,42 @@ model Lead {
   activities LeadActivity[]
   followUps LeadFollowUp[]
 }
+
+model ConversationSession {
+  sessionId      String   @id
+  responseId     String
+  lastActivityAt DateTime @db.Timestamptz(3)
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([lastActivityAt])
+}
+
+model Business {
+  id        String   @id @default(uuid())
+  name      String
+  industry  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  knowledgeDocuments KnowledgeDocument[]
+
+  @@index([industry])
+}
+
+model KnowledgeDocument {
+  id          String   @id @default(uuid())
+  businessId  String
+  title       String
+  content     String
+  category    String
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId])
+  @@index([category])
+  @@index([isActive])
+}

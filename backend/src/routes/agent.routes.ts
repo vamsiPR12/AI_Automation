@@ -21,9 +21,9 @@ const allowedLeadSources = [
 
 router.post("/chat", async (req: Request, res: Response) => {
   try {
-    cleanupExpiredSessions();
+    await cleanupExpiredSessions();
 
-    const { message, sessionId, leadSource } = req.body ?? {};
+    const { message, sessionId, leadSource, businessId} = req.body ?? {};
 
 // 1. Validate message
 if (typeof message !== "string" || !message.trim()) {
@@ -41,6 +41,14 @@ if (typeof sessionId !== "string" || !sessionId.trim()) {
   });
 }
 
+
+if (typeof businessId !== "string" || !businessId.trim()) {
+  return res.status(400).json({
+    success: false,
+    error: "Valid business ID is required",
+  });
+}
+
 // 3. Validate lead source
 if (
   leadSource !== undefined &&
@@ -53,17 +61,19 @@ if (
   });
 }
     // Retrieve existing conversation
-    const existingSession = getConversation(sessionId);
+    const existingSession = await getConversation(sessionId);
     const previousResponseId = existingSession?.responseId;
 
     // Execute AI agent
-    const { responseId, result } = await runAgent(
-      message.trim(),
-      previousResponseId
-    );
+
+const { responseId, result } = await runAgent(
+  message.trim(),
+  previousResponseId,
+  businessId
+);
 
     // Save conversation memory
-    saveConversation(sessionId, responseId);
+    await saveConversation(sessionId, responseId);
 
 
     let savedLead: Awaited<ReturnType<typeof saveLead>>;
@@ -118,36 +128,45 @@ if (
 
 
 
+
 router.delete(
   "/session/:sessionId",
-  (req: Request<{ sessionId: string }>, res: Response) => {
-    const sessionId = req.params.sessionId;
+  async (req: Request<{ sessionId: string }>, res: Response) => {
+    try {
+      const sessionId = req.params.sessionId;
 
-    if (!sessionId.trim()) {
-      return res.status(400).json({
+      if (!sessionId.trim()) {
+        return res.status(400).json({
+          success: false,
+          message: "Valid session ID is required",
+        });
+      }
+
+      const sessionDeleted = await deleteConversation(sessionId);
+
+      if (!sessionDeleted) {
+        return res.status(404).json({
+          success: false,
+          message: "Session not found",
+        });
+      }
+
+      return res.status(200).json({
+        success: true,
+        message: "Conversation reset successfully",
+        sessionId,
+      });
+    } catch (error) {
+      console.error("Delete conversation error:", error);
+
+      return res.status(500).json({
         success: false,
-        error: "Valid session ID is required",
+        error: "Unable to delete conversation",
       });
     }
-
-    const sessionDeleted = deleteConversation(sessionId);
-    if (!sessionDeleted) {
-       return res.status(404).json({
-    success: false,
-    message: "Session not found",
-  });
-}
-
-    // No additional deletion needed here.
-// deleteConversation(sessionId) already deletes the session.
-
-    return res.status(200).json({
-      success: true,
-      message: "Conversation reset successfully",
-      sessionId,
-    });
   }
 );
+
 
 
 export default router;

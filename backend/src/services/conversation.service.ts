@@ -1,57 +1,81 @@
 
+import { prisma } from "../lib/prisma.js";
+
 export interface ConversationSession {
   responseId: string;
   lastActivityAt: number;
 }
 
-// Store customer conversations temporarily in memory
-const conversations = new Map<string, ConversationSession>();
-
-// Session expires after 30 minutes
 const SESSION_TIMEOUT = 30 * 60 * 1000;
 
-// Get an existing conversation
-export function getConversation(sessionId: string) {
-  const session = conversations.get(sessionId);
+// Get an existing conversation from PostgreSQL
+export async function getConversation(
+  sessionId: string
+): Promise<ConversationSession | undefined> {
+  const session = await prisma.conversationSession.findUnique({
+    where: { sessionId },
+  });
 
   if (!session) {
     return undefined;
   }
 
-  // Check whether this session has expired
-  if (Date.now() - session.lastActivityAt > SESSION_TIMEOUT) {
-    conversations.delete(sessionId);
+  const lastActivityAt = session.lastActivityAt.getTime();
+
+  // Check session expiry
+  if (Date.now() - lastActivityAt > SESSION_TIMEOUT) {
+    await prisma.conversationSession.delete({
+      where: { sessionId },
+    });
+
     return undefined;
   }
 
-  return session;
+  return {
+    responseId: session.responseId,
+    lastActivityAt,
+  };
 }
 
-// Save or update a conversation
-export function saveConversation(
+// Save or update conversation in PostgreSQL
+export async function saveConversation(
   sessionId: string,
   responseId: string
-) {
-  conversations.set(sessionId, {
-    responseId,
-    lastActivityAt: Date.now(),
+): Promise<void> {
+  await prisma.conversationSession.upsert({
+    where: { sessionId },
+    create: {
+      sessionId,
+      responseId,
+      lastActivityAt: new Date(),
+    },
+    update: {
+      responseId,
+      lastActivityAt: new Date(),
+    },
   });
 }
 
 // Delete a conversation
-export function deleteConversation(sessionId: string) {
-  return conversations.delete(sessionId);
+export async function deleteConversation(
+  sessionId: string
+): Promise<boolean> {
+  const result = await prisma.conversationSession.deleteMany({
+    where: { sessionId },
+  });
+
+  return result.count > 0;
 }
 
-// Remove all expired conversations
-export function cleanupExpiredSessions() {
-  const currentTime = Date.now();
+// Remove expired conversations
+export async function cleanupExpiredSessions(): Promise<number> {
+  const result = await prisma.conversationSession.deleteMany({
+    where: {
+      lastActivityAt: {
+        lt: new Date(Date.now() - SESSION_TIMEOUT),
+      },
+    },
+  });
 
-  for (const [sessionId, session] of conversations.entries()) {
-    if (
-      currentTime - session.lastActivityAt > SESSION_TIMEOUT
-    ) {
-      conversations.delete(sessionId);
-    }
-  }
+  return result.count;
 }
