@@ -227,4 +227,82 @@ export async function getRecentLeadActivities(limit: number = 10) {
 }
 
 
+export async function getLeadTrends(days: number = 30) {
+  const startDate = new Date();
+  startDate.setDate(startDate.getDate() - days);
 
+  const leads = await prisma.lead.findMany({
+    where: {
+      createdAt: {
+        gte: startDate,
+      },
+    },
+    select: {
+      createdAt: true,
+    },
+    orderBy: {
+      createdAt: "asc",
+    },
+  });
+
+  const dailyCounts: Record<string, number> = {};
+  const monthlyCounts: Record<string, number> = {};
+
+  for (const lead of leads) {
+    const date = lead.createdAt.toISOString().slice(0, 10);
+    const month = date.slice(0, 7);
+
+    dailyCounts[date] = (dailyCounts[date] ?? 0) + 1;
+    monthlyCounts[month] = (monthlyCounts[month] ?? 0) + 1;
+  }
+
+  return {
+    daily: Object.entries(dailyCounts).map(([date, count]) => ({
+      date,
+      count,
+    })),
+    monthly: Object.entries(monthlyCounts).map(([month, count]) => ({
+      month,
+      count,
+    })),
+    totalLeads: leads.length,
+    periodDays: days,
+  };
+}
+
+
+export async function getDashboardSummary() {
+  const [
+    totalLeads,
+    newLeads,
+    interestedLeads,
+    qualifiedLeads,
+    contactedLeads,
+    convertedLeads,
+    lostLeads,
+  ] = await Promise.all([
+    prisma.lead.count(),
+    prisma.lead.count({ where: { leadStatus: "new" } }),
+    prisma.lead.count({ where: { leadStatus: "interested" } }),
+    prisma.lead.count({ where: { leadStatus: "qualified" } }),
+    prisma.lead.count({ where: { leadStatus: "contacted" } }),
+    prisma.lead.count({ where: { leadStatus: "converted" } }),
+    prisma.lead.count({ where: { leadStatus: "lost" } }),
+  ]);
+
+  const conversionRate =
+    totalLeads > 0
+      ? Number(((convertedLeads / totalLeads) * 100).toFixed(2))
+      : 0;
+
+  return {
+    totalLeads,
+    new: newLeads,
+    interested: interestedLeads,
+    qualified: qualifiedLeads,
+    contacted: contactedLeads,
+    converted: convertedLeads,
+    lost: lostLeads,
+    conversionRate,
+  };
+}

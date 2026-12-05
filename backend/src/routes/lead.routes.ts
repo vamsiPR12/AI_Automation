@@ -9,6 +9,8 @@ import {
   deleteLead,
   getLeadActivities,
   getRecentLeadActivities,
+  getLeadTrends,
+  getDashboardSummary,
 } from "../services/lead.service.js";
 
 
@@ -99,6 +101,94 @@ router.get("/recent-activities", async (req: Request, res: Response) => {
     return res.status(500).json({
       success: false,
       error: "Unable to retrieve recent lead activities",
+    });
+  }
+});
+
+//get lead trends
+router.get("/trends", async (req: Request, res: Response) => {
+  try {
+    const days = Number(req.query.days ?? 30);
+
+    if (
+      !Number.isInteger(days) ||
+      days < 1 ||
+      days > 365
+    ) {
+      return res.status(400).json({
+        success: false,
+        error: "Days must be an integer between 1 and 365",
+      });
+    }
+
+    const trends = await getLeadTrends(days);
+
+    return res.status(200).json({
+      success: true,
+      trends,
+    });
+  } catch (error) {
+    console.error("Get lead trends error:", error);
+
+    return res.status(500).json({
+      success: false,
+      error: "Unable to retrieve lead trends",
+    });
+  }
+});
+
+
+// GET dashboard summary
+router.get("/dashboard", async (_req: Request, res: Response) => {
+  try {
+    const dashboard = await getDashboardSummary();
+
+    return res.status(200).json({
+      success: true,
+      dashboard,
+    });
+  } catch (error) {
+    console.error("Dashboard summary error:", error);
+
+    return res.status(500).json({
+      success: false,
+      error: "Unable to retrieve dashboard summary",
+    });
+  }
+});
+
+
+router.get("/:id/activities", async (req: Request, res: Response) => {
+  try {
+    const id = req.params.id;
+
+    if (typeof id !== "string" || !isValidUuid(id)) {
+      return res.status(400).json({
+        success: false,
+        error: "Valid lead UUID is required",
+      });
+    }
+
+    const activities = await getLeadActivities(id);
+
+    if (activities === null) {
+      return res.status(404).json({
+        success: false,
+        error: "Lead not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      totalActivities: activities.length,
+      activities,
+    });
+  } catch (error) {
+    console.error("Get lead activities error:", error);
+
+    return res.status(500).json({
+      success: false,
+      error: "Unable to retrieve lead activities",
     });
   }
 });
@@ -336,40 +426,8 @@ router.delete("/:id", async (req: Request, res: Response) => {
 
 
 
-router.get("/:id/activities", async (req: Request, res: Response) => {
-  try {
-    const id = req.params.id;
 
-    if (typeof id !== "string" || !isValidUuid(id)) {
-      return res.status(400).json({
-        success: false,
-        error: "Valid lead UUID is required",
-      });
-    }
 
-    const activities = await getLeadActivities(id);
-
-    if (activities === null) {
-      return res.status(404).json({
-        success: false,
-        error: "Lead not found",
-      });
-    }
-
-    return res.status(200).json({
-      success: true,
-      totalActivities: activities.length,
-      activities,
-    });
-  } catch (error) {
-    console.error("Get lead activities error:", error);
-
-    return res.status(500).json({
-      success: false,
-      error: "Unable to retrieve lead activities",
-    });
-  }
-});
 
 
 export default router;
