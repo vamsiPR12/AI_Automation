@@ -218,3 +218,57 @@ export async function deleteInventory(
     message: "Inventory deleted successfully",
   };
 }
+
+
+
+export async function reserveInventoryUnits(
+  inventoryId: string,
+  businessId: string,
+  quantity: number
+) {
+  if (!Number.isInteger(quantity) || quantity <= 0) {
+    throw new Error("Quantity must be a positive integer");
+  }
+
+  return prisma.$transaction(async (tx) => {
+    const result = await tx.propertyInventory.updateMany({
+      where: {
+        id: inventoryId,
+        businessId,
+        availabilityStatus: "available",
+        availableUnits: {
+          gte: quantity,
+        },
+      },
+      data: {
+        availableUnits: {
+          decrement: quantity,
+        },
+      },
+    });
+
+    if (result.count === 0) {
+      throw new Error(
+        "Insufficient inventory or property not available"
+      );
+    }
+
+    await tx.propertyInventory.updateMany({
+      where: {
+        id: inventoryId,
+        businessId,
+        availableUnits: 0,
+      },
+      data: {
+        availabilityStatus: "unavailable",
+      },
+    });
+
+    return tx.propertyInventory.findFirst({
+      where: {
+        id: inventoryId,
+        businessId,
+      },
+    });
+  });
+}

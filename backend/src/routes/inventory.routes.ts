@@ -5,9 +5,9 @@ import {
   createInventory,
   getBusinessInventory,
   updateInventory,
-   deleteInventory,
+  deleteInventory,
+  reserveInventoryUnits,
 } from "../services/inventory.service.js";
-
 const router = Router();
 
 // Create property inventory
@@ -224,5 +224,63 @@ router.delete("/:inventoryId", async (
     });
   }
 });
+
+
+router.post("/:inventoryId/reserve", async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const inventoryId = req.params.inventoryId;
+    const { businessId, quantity } = req.body;
+
+    if (
+      typeof inventoryId !== "string" ||
+      !inventoryId.trim() ||
+      typeof businessId !== "string" ||
+      !businessId.trim()
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Inventory ID and Business ID are required",
+      });
+    }
+
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Quantity must be a positive integer",
+      });
+    }
+
+    const inventory = await reserveInventoryUnits(
+      inventoryId,
+      businessId,
+      quantity
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Inventory reserved successfully",
+      data: inventory,
+    });
+  } catch (error) {
+    const message =
+      error instanceof Error
+        ? error.message
+        : "Failed to reserve inventory";
+
+    const status =
+      message === "Insufficient inventory or property not available"
+        ? 409
+        : 400;
+
+    return res.status(status).json({
+      success: false,
+      message,
+    });
+  }
+});
+
 
 export default router;
