@@ -56,7 +56,8 @@ export const ModelName = {
   Lead: 'Lead',
   ConversationSession: 'ConversationSession',
   Business: 'Business',
-  KnowledgeDocument: 'KnowledgeDocument'
+  KnowledgeDocument: 'KnowledgeDocument',
+  PropertyInventory: 'PropertyInventory'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -153,6 +154,23 @@ export const KnowledgeDocumentScalarFieldEnum = {
 } as const
 
 export type KnowledgeDocumentScalarFieldEnum = (typeof KnowledgeDocumentScalarFieldEnum)[keyof typeof KnowledgeDocumentScalarFieldEnum]
+
+
+export const PropertyInventoryScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  propertyType: 'propertyType',
+  location: 'location',
+  price: 'price',
+  availabilityStatus: 'availabilityStatus',
+  totalUnits: 'totalUnits',
+  availableUnits: 'availableUnits',
+  description: 'description',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PropertyInventoryScalarFieldEnum = (typeof PropertyInventoryScalarFieldEnum)[keyof typeof PropertyInventoryScalarFieldEnum]
 
 
 export const SortOrder = {

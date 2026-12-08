@@ -1,5 +1,5 @@
-
 import { prisma } from "../lib/prisma.js";
+
 
 interface CreateKnowledgeDocumentInput {
   businessId: string;
@@ -15,29 +15,88 @@ interface UpdateKnowledgeDocumentInput {
   isActive?: boolean;
 }
 
+
+
 export async function createKnowledgeDocument(
   data: CreateKnowledgeDocumentInput
 ) {
-  return prisma.knowledgeDocument.create({
-    data: {
+  const existingDocument = await prisma.knowledgeDocument.findUnique({
+    where: {
+      businessId_title_category: {
+        businessId: data.businessId,
+        title: data.title,
+        category: data.category,
+      },
+    },
+  });
+
+  const document = await prisma.knowledgeDocument.upsert({
+    where: {
+      businessId_title_category: {
+        businessId: data.businessId,
+        title: data.title,
+        category: data.category,
+      },
+    },
+    create: {
       businessId: data.businessId,
       title: data.title,
       content: data.content,
       category: data.category,
     },
+    update: {
+      content: data.content,
+      isActive: true,
+    },
   });
+
+  return {
+    document,
+    created: !existingDocument,
+  };
 }
 
-export async function getKnowledgeDocuments(businessId: string) {
-  return prisma.knowledgeDocument.findMany({
-    where: {
-      businessId,
-    },
-    orderBy: {
-      createdAt: "desc",
-    },
-  });
+
+
+
+
+
+export async function getKnowledgeDocuments(
+  businessId: string,
+  category?: string,
+  page: number = 1,
+  limit: number = 10,
+  isActive?: boolean
+) {
+  const where = {
+    businessId,
+    ...(category ? { category } : {}),
+    ...(isActive !== undefined ? { isActive } : {}),
+  };
+
+  const [documents, total] = await Promise.all([
+    prisma.knowledgeDocument.findMany({
+      where,
+      skip: (page - 1) * limit,
+      take: limit,
+      orderBy: {
+        createdAt: "desc",
+      },
+    }),
+    prisma.knowledgeDocument.count({ where }),
+  ]);
+
+  return {
+    documents,
+    total,
+    page,
+    limit,
+    totalPages: Math.ceil(total / limit),
+  };
 }
+
+
+
 
 export async function getActiveKnowledgeDocuments(
   businessId: string
@@ -97,4 +156,58 @@ export async function deleteKnowledgeDocument(
   });
 
   return result.count > 0;
+}
+
+
+
+export async function searchKnowledgeDocuments(
+  businessId: string,
+  query: string
+) {
+  const stopWords = new Set([
+    "tell", "me", "about", "the", "a", "an",
+    "is", "are", "do", "you", "have", "what",
+    "where", "how", "can", "could", "would",
+    "please", "in", "on", "for", "of", "and",
+    "to", "my", "your", "there", "any"
+  ]);
+
+  const keywords = [
+    ...new Set(
+      query
+        .toLowerCase()
+        .replace(/[^\w\s]/g, "")
+        .split(/\s+/)
+        .filter((word) => word.length >= 3 && !stopWords.has(word))
+    ),
+  ];
+
+  if (keywords.length === 0) {
+    return [];
+  }
+
+  return prisma.knowledgeDocument.findMany({
+    where: {
+      businessId,
+      isActive: true,
+      OR: keywords.flatMap((keyword) => [
+        {
+          title: {
+            contains: keyword,
+            mode: "insensitive" as const,
+          },
+        },
+        {
+          content: {
+            contains: keyword,
+            mode: "insensitive" as const,
+          },
+        },
+      ]),
+    },
+    orderBy: {
+      updatedAt: "desc",
+    },
+    take: 5,
+  });
 }

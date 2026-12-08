@@ -402,7 +402,8 @@ export const ModelName = {
   Lead: 'Lead',
   ConversationSession: 'ConversationSession',
   Business: 'Business',
-  KnowledgeDocument: 'KnowledgeDocument'
+  KnowledgeDocument: 'KnowledgeDocument',
+  PropertyInventory: 'PropertyInventory'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -418,7 +419,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "leadActivity" | "leadFollowUp" | "lead" | "conversationSession" | "business" | "knowledgeDocument"
+    modelProps: "leadActivity" | "leadFollowUp" | "lead" | "conversationSession" | "business" | "knowledgeDocument" | "propertyInventory"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -866,6 +867,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PropertyInventory: {
+      payload: Prisma.$PropertyInventoryPayload<ExtArgs>
+      fields: Prisma.PropertyInventoryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PropertyInventoryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyInventoryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PropertyInventoryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyInventoryPayload>
+        }
+        findFirst: {
+          args: Prisma.PropertyInventoryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyInventoryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PropertyInventoryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyInventoryPayload>
+        }
+        findMany: {
+          args: Prisma.PropertyInventoryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyInventoryPayload>[]
+        }
+        create: {
+          args: Prisma.PropertyInventoryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyInventoryPayload>
+        }
+        createMany: {
+          args: Prisma.PropertyInventoryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PropertyInventoryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyInventoryPayload>[]
+        }
+        delete: {
+          args: Prisma.PropertyInventoryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyInventoryPayload>
+        }
+        update: {
+          args: Prisma.PropertyInventoryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyInventoryPayload>
+        }
+        deleteMany: {
+          args: Prisma.PropertyInventoryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PropertyInventoryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PropertyInventoryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyInventoryPayload>[]
+        }
+        upsert: {
+          args: Prisma.PropertyInventoryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyInventoryPayload>
+        }
+        aggregate: {
+          args: Prisma.PropertyInventoryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePropertyInventory>
+        }
+        groupBy: {
+          args: Prisma.PropertyInventoryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PropertyInventoryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PropertyInventoryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PropertyInventoryCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -985,6 +1060,23 @@ export const KnowledgeDocumentScalarFieldEnum = {
 export type KnowledgeDocumentScalarFieldEnum = (typeof KnowledgeDocumentScalarFieldEnum)[keyof typeof KnowledgeDocumentScalarFieldEnum]
 
 
+export const PropertyInventoryScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  propertyType: 'propertyType',
+  location: 'location',
+  price: 'price',
+  availabilityStatus: 'availabilityStatus',
+  totalUnits: 'totalUnits',
+  availableUnits: 'availableUnits',
+  description: 'description',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PropertyInventoryScalarFieldEnum = (typeof PropertyInventoryScalarFieldEnum)[keyof typeof PropertyInventoryScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1061,6 +1153,20 @@ export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel,
  * Reference to a field of type 'Boolean'
  */
 export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
+ * Reference to a field of type 'Decimal'
+ */
+export type DecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal'>
+    
+
+
+/**
+ * Reference to a field of type 'Decimal[]'
+ */
+export type ListDecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal[]'>
     
 
 
@@ -1234,6 +1340,7 @@ export type GlobalOmitConfig = {
   conversationSession?: Prisma.ConversationSessionOmit
   business?: Prisma.BusinessOmit
   knowledgeDocument?: Prisma.KnowledgeDocumentOmit
+  propertyInventory?: Prisma.PropertyInventoryOmit
 }
 
 /* Types for Logging */

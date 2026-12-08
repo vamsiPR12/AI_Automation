@@ -9,6 +9,7 @@ import {
   getKnowledgeDocumentById,
   updateKnowledgeDocument,
   deleteKnowledgeDocument,
+  searchKnowledgeDocuments,
 } from "../services/knowledge.service.js";
 
 const router = Router();
@@ -30,18 +31,20 @@ router.post("/", async (req: Request, res: Response) => {
       });
     }
 
-    const document = await createKnowledgeDocument({
-      businessId,
-      title,
-      content,
-      category,
-    });
+    const result = await createKnowledgeDocument({
+  businessId,
+  title,
+  content,
+  category,
+});
 
-    return res.status(201).json({
-      success: true,
-      message: "Knowledge document created successfully",
-      data: document,
-    });
+return res.status(result.created ? 201 : 200).json({
+  success: true,
+  message: result.created
+    ? "Knowledge document created successfully"
+    : "Knowledge document updated successfully",
+  data: result.document,
+});
   } catch (error) {
     console.error("Create knowledge document error:", error);
 
@@ -53,23 +56,73 @@ router.post("/", async (req: Request, res: Response) => {
 });
 
 // Get all knowledge documents for a business
+
 router.get("/business/:businessId", async (req: Request, res: Response) => {
   try {
     const businessId = req.params.businessId;
 
-if (typeof businessId !== "string" || !businessId.trim()) {
+    if (typeof businessId !== "string" || !businessId.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Valid business ID is required",
+      });
+    }
+
+    const category = req.query.category;
+    const page = Number(req.query.page ?? 1);
+    const limit = Number(req.query.limit ?? 10);
+
+// Validate active status
+const isActiveParam = req.query.isActive;
+
+if (
+  isActiveParam !== undefined &&
+  isActiveParam !== "true" &&
+  isActiveParam !== "false"
+) {
   return res.status(400).json({
     success: false,
-    message: "Valid business ID is required",
+    message: "isActive must be true or false",
   });
 }
 
-    const documents = await getKnowledgeDocuments(businessId);
+const isActive =
+  isActiveParam === undefined
+    ? undefined
+    : isActiveParam === "true";
+
+
+    if (category !== undefined && typeof category !== "string") {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid category",
+      });
+    }
+
+    if (
+      !Number.isInteger(page) ||
+      page < 1 ||
+      !Number.isInteger(limit) ||
+      limit < 1 ||
+      limit > 100
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Page must be positive and limit must be between 1 and 100",
+      });
+    }
+
+    const result = await getKnowledgeDocuments(
+      businessId,
+      category,
+      page,
+      limit,
+      isActive
+    );
 
     return res.status(200).json({
       success: true,
-      total: documents.length,
-      data: documents,
+      ...result,
     });
   } catch (error) {
     console.error("Get knowledge documents error:", error);
@@ -80,6 +133,48 @@ if (typeof businessId !== "string" || !businessId.trim()) {
     });
   }
 });
+
+
+router.get("/search/:businessId", async (req, res) => {
+  try {
+    const { businessId } = req.params;
+    const query = req.query.q;
+
+    if (!businessId) {
+      return res.status(400).json({
+        success: false,
+        message: "Business ID is required",
+      });
+    }
+
+    if (typeof query !== "string" || query.trim().length < 2) {
+      return res.status(400).json({
+        success: false,
+        message: "Search query must contain at least 2 characters",
+      });
+    }
+
+    const documents = await searchKnowledgeDocuments(
+      businessId,
+      query.trim()
+    );
+
+    return res.status(200).json({
+      success: true,
+      total: documents.length,
+      data: documents,
+    });
+  } catch (error) {
+    console.error("Knowledge search error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to search knowledge documents",
+    });
+  }
+});
+
+
 
 // Get one document
 router.get("/:documentId", async (req: Request, res: Response) => {

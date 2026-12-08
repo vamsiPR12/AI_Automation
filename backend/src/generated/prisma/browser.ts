@@ -47,3 +47,8 @@ export type Business = Prisma.BusinessModel
  * 
  */
 export type KnowledgeDocument = Prisma.KnowledgeDocumentModel
+/**
+ * Model PropertyInventory
+ * 
+ */
+export type PropertyInventory = Prisma.PropertyInventoryModel
