@@ -4,6 +4,8 @@ import type { Request, Response } from "express";
 import {
   createInventory,
   getBusinessInventory,
+  updateInventory,
+   deleteInventory,
 } from "../services/inventory.service.js";
 
 const router = Router();
@@ -94,6 +96,131 @@ if (typeof businessId !== "string" || !businessId.trim()) {
     return res.status(500).json({
       success: false,
       message: "Failed to retrieve property inventory",
+    });
+  }
+});
+
+
+router.patch("/:inventoryId", async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const inventoryId = req.params.inventoryId;
+    const { businessId, ...updates } = req.body;
+
+    if (
+      typeof inventoryId !== "string" ||
+      !inventoryId.trim() ||
+      typeof businessId !== "string" ||
+      !businessId.trim()
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Inventory ID and Business ID are required",
+      });
+    }
+
+    if (
+      !updates ||
+      typeof updates !== "object" ||
+      Array.isArray(updates) ||
+      Object.keys(updates).length === 0
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "At least one field must be provided for update",
+      });
+    }
+
+    const allowedFields = [
+      "propertyType",
+      "location",
+      "price",
+      "availabilityStatus",
+      "totalUnits",
+      "availableUnits",
+      "description",
+    ];
+
+    const invalidFields = Object.keys(updates).filter(
+      (field) => !allowedFields.includes(field)
+    );
+
+    if (invalidFields.length > 0) {
+      return res.status(400).json({
+        success: false,
+        message: `Invalid fields: ${invalidFields.join(", ")}`,
+      });
+    }
+
+    const inventory = await updateInventory(
+      inventoryId,
+      businessId,
+      updates
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Inventory updated successfully",
+      data: inventory,
+    });
+  } catch (error) {
+    console.error("Update inventory error:", error);
+
+    const message =
+      error instanceof Error
+        ? error.message
+        : "Failed to update inventory";
+
+    const status = message === "Inventory record not found" ? 404 : 400;
+
+    return res.status(status).json({
+      success: false,
+      message,
+    });
+  }
+});
+
+
+router.delete("/:inventoryId", async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const inventoryId = req.params.inventoryId;
+    const { businessId } = req.body;
+
+    if (
+      typeof inventoryId !== "string" ||
+      !inventoryId.trim() ||
+      typeof businessId !== "string" ||
+      !businessId.trim()
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Inventory ID and Business ID are required",
+      });
+    }
+
+    const result = await deleteInventory(
+      inventoryId,
+      businessId
+    );
+
+    return res.status(200).json(result);
+  } catch (error) {
+    const message =
+      error instanceof Error
+        ? error.message
+        : "Failed to delete inventory";
+
+    const status =
+      message === "Inventory record not found" ? 404 : 400;
+
+    return res.status(status).json({
+      success: false,
+      message,
     });
   }
 });

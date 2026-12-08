@@ -1,4 +1,3 @@
-
 import { Prisma } from "../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
 
@@ -47,6 +46,15 @@ export async function createInventory(
     },
   });
 }
+export interface UpdateInventoryInput {
+  propertyType?: string;
+  location?: string;
+  price?: number;
+  availabilityStatus?: string;
+  totalUnits?: number;
+  availableUnits?: number;
+  description?: string | null;
+}
 
 export async function getBusinessInventory(
   businessId: string
@@ -83,4 +91,130 @@ export async function findAvailableProperties(
       price: "asc",
     },
   });
+}
+
+
+
+export async function updateInventory(
+  inventoryId: string,
+  businessId: string,
+  data: UpdateInventoryInput
+) {
+  const existing = await prisma.propertyInventory.findFirst({
+    where: {
+      id: inventoryId,
+      businessId,
+    },
+  });
+
+  if (!existing) {
+    throw new Error("Inventory record not found");
+  }
+
+  if (
+    data.price !== undefined &&
+    (!Number.isFinite(data.price) || data.price <= 0)
+  ) {
+    throw new Error("Price must be greater than zero");
+  }
+
+  if (
+    data.propertyType !== undefined &&
+    !data.propertyType.trim()
+  ) {
+    throw new Error("Property type cannot be empty");
+  }
+
+  if (
+    data.location !== undefined &&
+    !data.location.trim()
+  ) {
+    throw new Error("Location cannot be empty");
+  }
+
+  const validStatuses = ["available", "sold", "unavailable"];
+
+  if (
+    data.availabilityStatus !== undefined &&
+    !validStatuses.includes(data.availabilityStatus)
+  ) {
+    throw new Error("Invalid availability status");
+  }
+
+  const totalUnits = data.totalUnits ?? existing.totalUnits;
+  const availableUnits =
+    data.availableUnits ?? existing.availableUnits;
+
+  if (
+    !Number.isInteger(totalUnits) ||
+    !Number.isInteger(availableUnits) ||
+    totalUnits < 1 ||
+    availableUnits < 0 ||
+    availableUnits > totalUnits
+  ) {
+    throw new Error("Invalid inventory unit counts");
+  }
+
+  const updated = await prisma.propertyInventory.updateMany({
+    where: {
+      id: inventoryId,
+      businessId,
+    },
+    data: {
+      ...(data.propertyType !== undefined && {
+        propertyType: data.propertyType.trim(),
+      }),
+      ...(data.location !== undefined && {
+        location: data.location.trim(),
+      }),
+      ...(data.price !== undefined && {
+        price: new Prisma.Decimal(data.price),
+      }),
+      ...(data.availabilityStatus !== undefined && {
+        availabilityStatus: data.availabilityStatus,
+      }),
+      ...(data.totalUnits !== undefined && {
+        totalUnits,
+      }),
+      ...(data.availableUnits !== undefined && {
+        availableUnits,
+      }),
+      ...(data.description !== undefined && {
+        description: data.description,
+      }),
+    },
+  });
+
+  if (updated.count === 0) {
+    throw new Error("Inventory record not found");
+  }
+
+  return prisma.propertyInventory.findFirst({
+    where: {
+      id: inventoryId,
+      businessId,
+    },
+  });
+}
+
+
+export async function deleteInventory(
+  inventoryId: string,
+  businessId: string
+) {
+  const result = await prisma.propertyInventory.deleteMany({
+    where: {
+      id: inventoryId,
+      businessId,
+    },
+  });
+
+  if (result.count === 0) {
+    throw new Error("Inventory record not found");
+  }
+
+  return {
+    success: true,
+    message: "Inventory deleted successfully",
+  };
 }
