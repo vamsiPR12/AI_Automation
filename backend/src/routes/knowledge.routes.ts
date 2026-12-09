@@ -1,6 +1,8 @@
 
 import { Router } from "express";
 import type { Request, Response } from "express";
+import { uploadKnowledgeFile } from "../middleware/upload.middleware.js";
+import { extractTextFromFile } from "../services/document-extraction.service.js";
 
 
 import {
@@ -13,6 +15,59 @@ import {
 } from "../services/knowledge.service.js";
 
 const router = Router();
+// Upload PDF or TXT knowledge document
+router.post(
+  "/upload",
+  uploadKnowledgeFile.single("file"),
+  async (req: Request, res: Response) => {
+    try {
+      const { businessId, category } = req.body;
+      const file = req.file;
+
+      if (!businessId?.trim() || !category?.trim()) {
+        return res.status(400).json({
+          success: false,
+          message: "businessId and category are required",
+        });
+      }
+
+      if (!file) {
+        return res.status(400).json({
+          success: false,
+          message: "Please upload a PDF or TXT file",
+        });
+      }
+
+      const extractedText = await extractTextFromFile(file);
+
+      const result = await createKnowledgeDocument({
+        businessId,
+        title: file.originalname,
+        content: extractedText,
+        category,
+      });
+
+      return res.status(result.created ? 201 : 200).json({
+        success: true,
+        message: "Document uploaded and processed successfully",
+        data: {
+          id: result.document.id,
+          title: result.document.title,
+          category: result.document.category,
+          extractedCharacters: extractedText.length,
+          isActive: result.document.isActive,
+        },
+      });
+    } catch (error) {
+      console.error("Document upload error:", error);
+
+      return res.status(500).json({
+        success: false,
+        message: "Unable to process uploaded document",
+      });
+    }
+  }
+);
 
 // Create a knowledge document
 router.post("/", async (req: Request, res: Response) => {
