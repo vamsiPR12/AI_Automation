@@ -76,3 +76,8 @@ export type KnowledgeDocument = Prisma.KnowledgeDocumentModel
  * 
  */
 export type PropertyInventory = Prisma.PropertyInventoryModel
+/**
+ * Model KnowledgeChunk
+ * 
+ */
+export type KnowledgeChunk = Prisma.KnowledgeChunkModel

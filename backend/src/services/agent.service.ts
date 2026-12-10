@@ -1,7 +1,7 @@
 
 import "dotenv/config";
 import OpenAI from "openai";
-import { searchKnowledgeDocuments } from "./knowledge.service.js";
+import { searchKnowledgeChunks } from "./knowledge.service.js";
 import { findAvailableProperties } from "./inventory.service.js";
 
 
@@ -297,17 +297,17 @@ export async function runAgent(
 
   // Retrieve active knowledge documents for this business
 // Retrieve relevant knowledge based on the customer's question
-const knowledgeDocuments = await searchKnowledgeDocuments(
+const knowledgeChunks = await searchKnowledgeChunks(
   businessId,
   message
 );
 
-const knowledgeContext = knowledgeDocuments.length > 0
-  ? knowledgeDocuments.map((doc, index) => `
-DOCUMENT ${index + 1}
-Title: ${doc.title}
-Category: ${doc.category}
-Content: ${doc.content}
+const knowledgeContext = knowledgeChunks.length > 0
+  ? knowledgeChunks.map((chunk, index) => `
+KNOWLEDGE CHUNK ${index + 1}
+Document: ${chunk.document.title}
+Category: ${chunk.document.category}
+Content: ${chunk.content}
 `).join("\n")
   : "No relevant business knowledge was found for this question.";
 

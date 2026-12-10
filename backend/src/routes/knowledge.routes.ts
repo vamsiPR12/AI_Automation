@@ -1,4 +1,4 @@
-
+import { saveDocumentChunks } from "../services/document-chunking.service.js";
 import { Router } from "express";
 import type { Request, Response } from "express";
 import { uploadKnowledgeFile } from "../middleware/upload.middleware.js";
@@ -47,6 +47,12 @@ router.post(
         category,
       });
 
+const chunkCount = await saveDocumentChunks(
+  result.document.id,
+  extractedText
+);
+
+
       return res.status(result.created ? 201 : 200).json({
         success: true,
         message: "Document uploaded and processed successfully",
@@ -56,6 +62,7 @@ router.post(
           category: result.document.category,
           extractedCharacters: extractedText.length,
           isActive: result.document.isActive,
+          chunksCreated: chunkCount,
         },
       });
     } catch (error) {

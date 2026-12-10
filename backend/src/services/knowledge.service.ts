@@ -211,3 +211,95 @@ export async function searchKnowledgeDocuments(
     take: 5,
   });
 }
+
+
+
+
+export async function searchKnowledgeChunks(
+  businessId: string,
+  query: string
+) {
+  const stopWords = new Set([
+    "tell", "me", "about", "the", "a", "an",
+    "is", "are", "do", "you", "have", "what",
+    "where", "how", "can", "could", "would",
+    "please", "in", "on", "for", "of", "and",
+    "to", "my", "your", "there", "any"
+  ]);
+
+  const keywords = [
+    ...new Set(
+      query
+        .toLowerCase()
+        .replace(/[^\w\s]/g, "")
+        .split(/\s+/)
+        .filter(
+          (word) => word.length >= 3 && !stopWords.has(word)
+        )
+    ),
+  ];
+
+  if (keywords.length === 0) {
+    return [];
+  }
+
+  const chunks = await prisma.knowledgeChunk.findMany({
+    where: {
+      document: {
+        is: {
+          businessId,
+          isActive: true,
+        },
+      },
+      OR: keywords.map((keyword) => ({
+        content: {
+          contains: keyword,
+          mode: "insensitive" as const,
+        },
+      })),
+    },
+    include: {
+      document: {
+        select: {
+          id: true,
+          title: true,
+          category: true,
+        },
+      },
+    },
+    take: 20,
+  });
+
+  const rankedChunks = chunks.map((chunk) => {
+    const content = chunk.content.toLowerCase();
+
+    let score = 0;
+    let matchedKeywords = 0;
+
+    for (const keyword of keywords) {
+      const occurrences = content.split(keyword).length - 1;
+
+      if (occurrences > 0) {
+        matchedKeywords++;
+        score += occurrences;
+      }
+    }
+
+    // Give a bonus when every query keyword matches.
+    if (matchedKeywords === keywords.length) {
+      score += 5;
+    }
+
+    return {
+      chunk,
+      score,
+    };
+  });
+
+  rankedChunks.sort((a, b) => b.score - a.score);
+
+  return rankedChunks
+    .slice(0, 10)
+    .map((item) => item.chunk);
+}
+

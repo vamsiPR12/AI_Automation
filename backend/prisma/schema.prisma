@@ -94,6 +94,7 @@ model KnowledgeDocument {
   @@index([businessId])
   @@index([category])
   @@index([isActive])
+  chunks KnowledgeChunk[]
 }
 
 model PropertyInventory {
@@ -116,4 +117,18 @@ model PropertyInventory {
   @@index([propertyType])
   @@index([availabilityStatus])
   @@index([businessId, location, propertyType])
+}
+
+
+model KnowledgeChunk {
+  id         String   @id @default(uuid())
+  documentId String
+  chunkIndex Int
+  content    String
+  createdAt  DateTime @default(now())
+
+  document KnowledgeDocument @relation(fields: [documentId],references: [id],onDelete: Cascade)
+
+  @@unique([documentId, chunkIndex])
+  @@index([documentId])
 }

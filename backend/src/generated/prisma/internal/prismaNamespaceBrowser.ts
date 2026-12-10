@@ -57,7 +57,8 @@ export const ModelName = {
   ConversationSession: 'ConversationSession',
   Business: 'Business',
   KnowledgeDocument: 'KnowledgeDocument',
-  PropertyInventory: 'PropertyInventory'
+  PropertyInventory: 'PropertyInventory',
+  KnowledgeChunk: 'KnowledgeChunk'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -171,6 +172,17 @@ export const PropertyInventoryScalarFieldEnum = {
 } as const
 
 export type PropertyInventoryScalarFieldEnum = (typeof PropertyInventoryScalarFieldEnum)[keyof typeof PropertyInventoryScalarFieldEnum]
+
+
+export const KnowledgeChunkScalarFieldEnum = {
+  id: 'id',
+  documentId: 'documentId',
+  chunkIndex: 'chunkIndex',
+  content: 'content',
+  createdAt: 'createdAt'
+} as const
+
+export type KnowledgeChunkScalarFieldEnum = (typeof KnowledgeChunkScalarFieldEnum)[keyof typeof KnowledgeChunkScalarFieldEnum]
 
 
 export const SortOrder = {
