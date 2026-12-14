@@ -56,11 +56,6 @@ export async function createKnowledgeDocument(
   };
 }
 
-
-
-
-
-
 export async function getKnowledgeDocuments(
   businessId: string,
   category?: string,
@@ -94,9 +89,6 @@ export async function getKnowledgeDocuments(
     totalPages: Math.ceil(total / limit),
   };
 }
-
-
-
 
 export async function getActiveKnowledgeDocuments(
   businessId: string
@@ -211,8 +203,6 @@ export async function searchKnowledgeDocuments(
     take: 5,
   });
 }
-
-
 
 
 export async function searchKnowledgeChunks(

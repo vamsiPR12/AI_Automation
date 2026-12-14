@@ -235,7 +235,7 @@ const allowedStatuses = [
   "qualified",
   "contacted",
   "converted",
-  "lost",
+  "closed",
 ];
 
 const isValidUuid = (id: string) =>
@@ -378,15 +378,21 @@ router.patch("/:id/status", async (req: Request, res: Response) => {
     console.error("Update lead status error:", error);
 
     if (
-      typeof error === "object" &&
-      error !== null &&
-      "code" in error &&
-      error.code === "P2025"
-    ) {
-      return res.status(404).json({ success: false, error: "Lead not found" });
-    }
+  error instanceof Error &&
+  error.message === "LEAD_NOT_FOUND"
+) {
+  return res.status(404).json({
+    success: false,
+    error: "Lead not found",
+  });
+}
 
-    return res.status(500).json({ success: false, error: "Unable to update lead status" });
+console.error("Update lead status error:", error);
+
+return res.status(500).json({
+  success: false,
+  error: "Unable to update lead status",
+});
   }
 });
 
