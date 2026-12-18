@@ -4,6 +4,8 @@ import { prisma } from "../lib/prisma.js";
 export interface LeadData {
   sessionId: string;
   customer_name: string | null;
+  businessId: string;
+  customer_phone: string | null;
   budget_inr: number | null;
   location: string | null;
   property_type: string | null;
@@ -15,14 +17,53 @@ export interface LeadData {
 }
 
 export async function saveLead(data: LeadData) {
-  const lead = await prisma.lead.upsert({
+  // 1. Check whether this session already has a lead
+  const existingSessionLead = await prisma.lead.findUnique({
     where: {
       sessionId: data.sessionId,
     },
+  });
 
-    create: {
+  // 2. If no session match, check phone number within this business
+  const existingPhoneLead =
+    !existingSessionLead && data.customer_phone?.trim()
+      ? await prisma.lead.findFirst({
+          where: {
+            businessId: data.businessId,
+            customerPhone: data.customer_phone.trim(),
+          },
+        })
+      : null;
+
+  // 3. Identify the existing lead
+  const existingLead = existingSessionLead ?? existingPhoneLead;
+
+  // 4. Update existing lead or create a new one
+  if (existingLead) {
+    return await prisma.lead.update({
+      where: {
+        id: existingLead.id,
+      },
+      data: {
+        customerName: data.customer_name,
+        customerPhone: data.customer_phone?.trim() || existingLead.customerPhone,
+        budgetInr: data.budget_inr,
+        location: data.location,
+        propertyType: data.property_type,
+        leadStatus: data.lead_status,
+        leadScore: data.lead_score,
+        leadPriority: data.lead_priority,
+        nextQuestion: data.next_question,
+      },
+    });
+  }
+
+  return await prisma.lead.create({
+    data: {
       sessionId: data.sessionId,
       customerName: data.customer_name,
+      customerPhone: data.customer_phone?.trim() || null,
+      businessId: data.businessId,
       budgetInr: data.budget_inr,
       location: data.location,
       propertyType: data.property_type,
@@ -32,20 +73,7 @@ export async function saveLead(data: LeadData) {
       nextQuestion: data.next_question,
       leadSource: data.lead_source ?? "unknown",
     },
-
-    update: {
-      customerName: data.customer_name,
-      budgetInr: data.budget_inr,
-      location: data.location,
-      propertyType: data.property_type,
-      leadStatus: data.lead_status,
-      leadScore: data.lead_score,
-      leadPriority: data.lead_priority,
-      nextQuestion: data.next_question,
-    },
   });
-
-  return lead;
 }
 
 
@@ -114,6 +142,7 @@ export async function getLeadById(id: string) {
 
 export interface UpdateLeadData {
   customerName?: string | null;
+  customerPhone?: string | null;
   budgetInr?: number | null;
   location?: string | null;
   propertyType?: string | null;

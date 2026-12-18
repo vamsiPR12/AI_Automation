@@ -41,6 +41,8 @@ model Lead {
   id           String         @id @default(uuid())
   sessionId    String         @unique
   customerName String?
+  customerPhone String?
+  businessId String
   budgetInr    Int?
   location     String?
   propertyType String?
@@ -53,6 +55,8 @@ model Lead {
   updatedAt    DateTime       @updatedAt
   activities   LeadActivity[]
   followUps    LeadFollowUp[]
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+   @@unique([businessId, customerPhone])
 }
 
 model ConversationSession {
@@ -74,8 +78,10 @@ model Business {
 
   knowledgeDocuments KnowledgeDocument[]
   properties         PropertyInventory[]
+  leads Lead[]
 
   @@index([industry])
+  
 }
 
 model KnowledgeDocument {

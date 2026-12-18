@@ -58,6 +58,14 @@ TOOL USAGE:
 - Never interpret unverified availability as available
   or unavailable.
 - Explain the returned result honestly.
+
+PHONE NUMBER COLLECTION:
+- Politely ask the customer for their phone number if it has not been provided.
+- Explain that the number will be used for follow-up regarding their property enquiry.
+- Do not repeatedly ask if the customer declines.
+- Never invent or assume a phone number.
+- If the customer does not provide a phone number, return null for customer_phone.
+- If the customer provides a phone number, extract it accurately.
 `;
 
 
@@ -68,6 +76,10 @@ const customerSchema = {
     customer_name: {
       type: ["string", "null"],
     },
+    customer_phone: {
+  type: ["string", "null"],
+  description: "Customer's phone number if provided; otherwise null",
+},
     budget_inr: {
       type: ["number", "null"],
     },
@@ -91,6 +103,7 @@ const customerSchema = {
   },
   required: [
     "customer_name",
+    "customer_phone",
     "budget_inr",
     "location",
     "property_type",

@@ -81,7 +81,9 @@ const { responseId, result } = await runAgent(
     try {
       savedLead = await saveLead({
   sessionId,
+  businessId,
   customer_name: result.customer_name,
+  customer_phone: result.customer_phone,
   budget_inr: result.budget_inr,
   location: result.location,
   property_type: result.property_type,
@@ -106,6 +108,7 @@ const { responseId, result } = await runAgent(
       reply: result.reply,
       lead: {
         customer_name: result.customer_name,
+        customer_phone: result.customer_phone,
         budget_inr: result.budget_inr,
         location: result.location,
         property_type: result.property_type,

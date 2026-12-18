@@ -106,6 +106,8 @@ export const LeadScalarFieldEnum = {
   id: 'id',
   sessionId: 'sessionId',
   customerName: 'customerName',
+  customerPhone: 'customerPhone',
+  businessId: 'businessId',
   budgetInr: 'budgetInr',
   location: 'location',
   propertyType: 'propertyType',

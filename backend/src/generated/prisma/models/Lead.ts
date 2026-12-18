@@ -40,6 +40,8 @@ export type LeadMinAggregateOutputType = {
   id: string | null
   sessionId: string | null
   customerName: string | null
+  customerPhone: string | null
+  businessId: string | null
   budgetInr: number | null
   location: string | null
   propertyType: string | null
@@ -56,6 +58,8 @@ export type LeadMaxAggregateOutputType = {
   id: string | null
   sessionId: string | null
   customerName: string | null
+  customerPhone: string | null
+  businessId: string | null
   budgetInr: number | null
   location: string | null
   propertyType: string | null
@@ -72,6 +76,8 @@ export type LeadCountAggregateOutputType = {
   id: number
   sessionId: number
   customerName: number
+  customerPhone: number
+  businessId: number
   budgetInr: number
   location: number
   propertyType: number
@@ -100,6 +106,8 @@ export type LeadMinAggregateInputType = {
   id?: true
   sessionId?: true
   customerName?: true
+  customerPhone?: true
+  businessId?: true
   budgetInr?: true
   location?: true
   propertyType?: true
@@ -116,6 +124,8 @@ export type LeadMaxAggregateInputType = {
   id?: true
   sessionId?: true
   customerName?: true
+  customerPhone?: true
+  businessId?: true
   budgetInr?: true
   location?: true
   propertyType?: true
@@ -132,6 +142,8 @@ export type LeadCountAggregateInputType = {
   id?: true
   sessionId?: true
   customerName?: true
+  customerPhone?: true
+  businessId?: true
   budgetInr?: true
   location?: true
   propertyType?: true
@@ -235,6 +247,8 @@ export type LeadGroupByOutputType = {
   id: string
   sessionId: string
   customerName: string | null
+  customerPhone: string | null
+  businessId: string
   budgetInr: number | null
   location: string | null
   propertyType: string | null
@@ -274,6 +288,8 @@ export type LeadWhereInput = {
   id?: Prisma.StringFilter<"Lead"> | string
   sessionId?: Prisma.StringFilter<"Lead"> | string
   customerName?: Prisma.StringNullableFilter<"Lead"> | string | null
+  customerPhone?: Prisma.StringNullableFilter<"Lead"> | string | null
+  businessId?: Prisma.StringFilter<"Lead"> | string
   budgetInr?: Prisma.IntNullableFilter<"Lead"> | number | null
   location?: Prisma.StringNullableFilter<"Lead"> | string | null
   propertyType?: Prisma.StringNullableFilter<"Lead"> | string | null
@@ -286,12 +302,15 @@ export type LeadWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Lead"> | Date | string
   activities?: Prisma.LeadActivityListRelationFilter
   followUps?: Prisma.LeadFollowUpListRelationFilter
+  business?: Prisma.XOR<Prisma.BusinessScalarRelationFilter, Prisma.BusinessWhereInput>
 }
 
 export type LeadOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   sessionId?: Prisma.SortOrder
   customerName?: Prisma.SortOrderInput | Prisma.SortOrder
+  customerPhone?: Prisma.SortOrderInput | Prisma.SortOrder
+  businessId?: Prisma.SortOrder
   budgetInr?: Prisma.SortOrderInput | Prisma.SortOrder
   location?: Prisma.SortOrderInput | Prisma.SortOrder
   propertyType?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -304,15 +323,19 @@ export type LeadOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   activities?: Prisma.LeadActivityOrderByRelationAggregateInput
   followUps?: Prisma.LeadFollowUpOrderByRelationAggregateInput
+  business?: Prisma.BusinessOrderByWithRelationInput
 }
 
 export type LeadWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   sessionId?: string
+  businessId_customerPhone?: Prisma.LeadBusinessIdCustomerPhoneCompoundUniqueInput
   AND?: Prisma.LeadWhereInput | Prisma.LeadWhereInput[]
   OR?: Prisma.LeadWhereInput[]
   NOT?: Prisma.LeadWhereInput | Prisma.LeadWhereInput[]
   customerName?: Prisma.StringNullableFilter<"Lead"> | string | null
+  customerPhone?: Prisma.StringNullableFilter<"Lead"> | string | null
+  businessId?: Prisma.StringFilter<"Lead"> | string
   budgetInr?: Prisma.IntNullableFilter<"Lead"> | number | null
   location?: Prisma.StringNullableFilter<"Lead"> | string | null
   propertyType?: Prisma.StringNullableFilter<"Lead"> | string | null
@@ -325,12 +348,15 @@ export type LeadWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Lead"> | Date | string
   activities?: Prisma.LeadActivityListRelationFilter
   followUps?: Prisma.LeadFollowUpListRelationFilter
-}, "id" | "sessionId">
+  business?: Prisma.XOR<Prisma.BusinessScalarRelationFilter, Prisma.BusinessWhereInput>
+}, "id" | "sessionId" | "businessId_customerPhone">
 
 export type LeadOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   sessionId?: Prisma.SortOrder
   customerName?: Prisma.SortOrderInput | Prisma.SortOrder
+  customerPhone?: Prisma.SortOrderInput | Prisma.SortOrder
+  businessId?: Prisma.SortOrder
   budgetInr?: Prisma.SortOrderInput | Prisma.SortOrder
   location?: Prisma.SortOrderInput | Prisma.SortOrder
   propertyType?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -355,6 +381,8 @@ export type LeadScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"Lead"> | string
   sessionId?: Prisma.StringWithAggregatesFilter<"Lead"> | string
   customerName?: Prisma.StringNullableWithAggregatesFilter<"Lead"> | string | null
+  customerPhone?: Prisma.StringNullableWithAggregatesFilter<"Lead"> | string | null
+  businessId?: Prisma.StringWithAggregatesFilter<"Lead"> | string
   budgetInr?: Prisma.IntNullableWithAggregatesFilter<"Lead"> | number | null
   location?: Prisma.StringNullableWithAggregatesFilter<"Lead"> | string | null
   propertyType?: Prisma.StringNullableWithAggregatesFilter<"Lead"> | string | null
@@ -371,6 +399,7 @@ export type LeadCreateInput = {
   id?: string
   sessionId: string
   customerName?: string | null
+  customerPhone?: string | null
   budgetInr?: number | null
   location?: string | null
   propertyType?: string | null
@@ -383,12 +412,15 @@ export type LeadCreateInput = {
   updatedAt?: Date | string
   activities?: Prisma.LeadActivityCreateNestedManyWithoutLeadInput
   followUps?: Prisma.LeadFollowUpCreateNestedManyWithoutLeadInput
+  business: Prisma.BusinessCreateNestedOneWithoutLeadsInput
 }
 
 export type LeadUncheckedCreateInput = {
   id?: string
   sessionId: string
   customerName?: string | null
+  customerPhone?: string | null
+  businessId: string
   budgetInr?: number | null
   location?: string | null
   propertyType?: string | null
@@ -407,6 +439,7 @@ export type LeadUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sessionId?: Prisma.StringFieldUpdateOperationsInput | string
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetInr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   propertyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -419,12 +452,15 @@ export type LeadUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activities?: Prisma.LeadActivityUpdateManyWithoutLeadNestedInput
   followUps?: Prisma.LeadFollowUpUpdateManyWithoutLeadNestedInput
+  business?: Prisma.BusinessUpdateOneRequiredWithoutLeadsNestedInput
 }
 
 export type LeadUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sessionId?: Prisma.StringFieldUpdateOperationsInput | string
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessId?: Prisma.StringFieldUpdateOperationsInput | string
   budgetInr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   propertyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -443,6 +479,8 @@ export type LeadCreateManyInput = {
   id?: string
   sessionId: string
   customerName?: string | null
+  customerPhone?: string | null
+  businessId: string
   budgetInr?: number | null
   location?: string | null
   propertyType?: string | null
@@ -459,6 +497,7 @@ export type LeadUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sessionId?: Prisma.StringFieldUpdateOperationsInput | string
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetInr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   propertyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -475,6 +514,8 @@ export type LeadUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sessionId?: Prisma.StringFieldUpdateOperationsInput | string
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessId?: Prisma.StringFieldUpdateOperationsInput | string
   budgetInr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   propertyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -492,10 +533,17 @@ export type LeadScalarRelationFilter = {
   isNot?: Prisma.LeadWhereInput
 }
 
+export type LeadBusinessIdCustomerPhoneCompoundUniqueInput = {
+  businessId: string
+  customerPhone: string
+}
+
 export type LeadCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   sessionId?: Prisma.SortOrder
   customerName?: Prisma.SortOrder
+  customerPhone?: Prisma.SortOrder
+  businessId?: Prisma.SortOrder
   budgetInr?: Prisma.SortOrder
   location?: Prisma.SortOrder
   propertyType?: Prisma.SortOrder
@@ -517,6 +565,8 @@ export type LeadMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   sessionId?: Prisma.SortOrder
   customerName?: Prisma.SortOrder
+  customerPhone?: Prisma.SortOrder
+  businessId?: Prisma.SortOrder
   budgetInr?: Prisma.SortOrder
   location?: Prisma.SortOrder
   propertyType?: Prisma.SortOrder
@@ -533,6 +583,8 @@ export type LeadMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   sessionId?: Prisma.SortOrder
   customerName?: Prisma.SortOrder
+  customerPhone?: Prisma.SortOrder
+  businessId?: Prisma.SortOrder
   budgetInr?: Prisma.SortOrder
   location?: Prisma.SortOrder
   propertyType?: Prisma.SortOrder
@@ -548,6 +600,16 @@ export type LeadMinOrderByAggregateInput = {
 export type LeadSumOrderByAggregateInput = {
   budgetInr?: Prisma.SortOrder
   leadScore?: Prisma.SortOrder
+}
+
+export type LeadListRelationFilter = {
+  every?: Prisma.LeadWhereInput
+  some?: Prisma.LeadWhereInput
+  none?: Prisma.LeadWhereInput
+}
+
+export type LeadOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
 }
 
 export type LeadCreateNestedOneWithoutActivitiesInput = {
@@ -594,10 +656,53 @@ export type IntFieldUpdateOperationsInput = {
   divide?: number
 }
 
+export type LeadCreateNestedManyWithoutBusinessInput = {
+  create?: Prisma.XOR<Prisma.LeadCreateWithoutBusinessInput, Prisma.LeadUncheckedCreateWithoutBusinessInput> | Prisma.LeadCreateWithoutBusinessInput[] | Prisma.LeadUncheckedCreateWithoutBusinessInput[]
+  connectOrCreate?: Prisma.LeadCreateOrConnectWithoutBusinessInput | Prisma.LeadCreateOrConnectWithoutBusinessInput[]
+  createMany?: Prisma.LeadCreateManyBusinessInputEnvelope
+  connect?: Prisma.LeadWhereUniqueInput | Prisma.LeadWhereUniqueInput[]
+}
+
+export type LeadUncheckedCreateNestedManyWithoutBusinessInput = {
+  create?: Prisma.XOR<Prisma.LeadCreateWithoutBusinessInput, Prisma.LeadUncheckedCreateWithoutBusinessInput> | Prisma.LeadCreateWithoutBusinessInput[] | Prisma.LeadUncheckedCreateWithoutBusinessInput[]
+  connectOrCreate?: Prisma.LeadCreateOrConnectWithoutBusinessInput | Prisma.LeadCreateOrConnectWithoutBusinessInput[]
+  createMany?: Prisma.LeadCreateManyBusinessInputEnvelope
+  connect?: Prisma.LeadWhereUniqueInput | Prisma.LeadWhereUniqueInput[]
+}
+
+export type LeadUpdateManyWithoutBusinessNestedInput = {
+  create?: Prisma.XOR<Prisma.LeadCreateWithoutBusinessInput, Prisma.LeadUncheckedCreateWithoutBusinessInput> | Prisma.LeadCreateWithoutBusinessInput[] | Prisma.LeadUncheckedCreateWithoutBusinessInput[]
+  connectOrCreate?: Prisma.LeadCreateOrConnectWithoutBusinessInput | Prisma.LeadCreateOrConnectWithoutBusinessInput[]
+  upsert?: Prisma.LeadUpsertWithWhereUniqueWithoutBusinessInput | Prisma.LeadUpsertWithWhereUniqueWithoutBusinessInput[]
+  createMany?: Prisma.LeadCreateManyBusinessInputEnvelope
+  set?: Prisma.LeadWhereUniqueInput | Prisma.LeadWhereUniqueInput[]
+  disconnect?: Prisma.LeadWhereUniqueInput | Prisma.LeadWhereUniqueInput[]
+  delete?: Prisma.LeadWhereUniqueInput | Prisma.LeadWhereUniqueInput[]
+  connect?: Prisma.LeadWhereUniqueInput | Prisma.LeadWhereUniqueInput[]
+  update?: Prisma.LeadUpdateWithWhereUniqueWithoutBusinessInput | Prisma.LeadUpdateWithWhereUniqueWithoutBusinessInput[]
+  updateMany?: Prisma.LeadUpdateManyWithWhereWithoutBusinessInput | Prisma.LeadUpdateManyWithWhereWithoutBusinessInput[]
+  deleteMany?: Prisma.LeadScalarWhereInput | Prisma.LeadScalarWhereInput[]
+}
+
+export type LeadUncheckedUpdateManyWithoutBusinessNestedInput = {
+  create?: Prisma.XOR<Prisma.LeadCreateWithoutBusinessInput, Prisma.LeadUncheckedCreateWithoutBusinessInput> | Prisma.LeadCreateWithoutBusinessInput[] | Prisma.LeadUncheckedCreateWithoutBusinessInput[]
+  connectOrCreate?: Prisma.LeadCreateOrConnectWithoutBusinessInput | Prisma.LeadCreateOrConnectWithoutBusinessInput[]
+  upsert?: Prisma.LeadUpsertWithWhereUniqueWithoutBusinessInput | Prisma.LeadUpsertWithWhereUniqueWithoutBusinessInput[]
+  createMany?: Prisma.LeadCreateManyBusinessInputEnvelope
+  set?: Prisma.LeadWhereUniqueInput | Prisma.LeadWhereUniqueInput[]
+  disconnect?: Prisma.LeadWhereUniqueInput | Prisma.LeadWhereUniqueInput[]
+  delete?: Prisma.LeadWhereUniqueInput | Prisma.LeadWhereUniqueInput[]
+  connect?: Prisma.LeadWhereUniqueInput | Prisma.LeadWhereUniqueInput[]
+  update?: Prisma.LeadUpdateWithWhereUniqueWithoutBusinessInput | Prisma.LeadUpdateWithWhereUniqueWithoutBusinessInput[]
+  updateMany?: Prisma.LeadUpdateManyWithWhereWithoutBusinessInput | Prisma.LeadUpdateManyWithWhereWithoutBusinessInput[]
+  deleteMany?: Prisma.LeadScalarWhereInput | Prisma.LeadScalarWhereInput[]
+}
+
 export type LeadCreateWithoutActivitiesInput = {
   id?: string
   sessionId: string
   customerName?: string | null
+  customerPhone?: string | null
   budgetInr?: number | null
   location?: string | null
   propertyType?: string | null
@@ -609,12 +714,15 @@ export type LeadCreateWithoutActivitiesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   followUps?: Prisma.LeadFollowUpCreateNestedManyWithoutLeadInput
+  business: Prisma.BusinessCreateNestedOneWithoutLeadsInput
 }
 
 export type LeadUncheckedCreateWithoutActivitiesInput = {
   id?: string
   sessionId: string
   customerName?: string | null
+  customerPhone?: string | null
+  businessId: string
   budgetInr?: number | null
   location?: string | null
   propertyType?: string | null
@@ -648,6 +756,7 @@ export type LeadUpdateWithoutActivitiesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sessionId?: Prisma.StringFieldUpdateOperationsInput | string
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetInr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   propertyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -659,12 +768,15 @@ export type LeadUpdateWithoutActivitiesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   followUps?: Prisma.LeadFollowUpUpdateManyWithoutLeadNestedInput
+  business?: Prisma.BusinessUpdateOneRequiredWithoutLeadsNestedInput
 }
 
 export type LeadUncheckedUpdateWithoutActivitiesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sessionId?: Prisma.StringFieldUpdateOperationsInput | string
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessId?: Prisma.StringFieldUpdateOperationsInput | string
   budgetInr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   propertyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -682,6 +794,7 @@ export type LeadCreateWithoutFollowUpsInput = {
   id?: string
   sessionId: string
   customerName?: string | null
+  customerPhone?: string | null
   budgetInr?: number | null
   location?: string | null
   propertyType?: string | null
@@ -693,12 +806,15 @@ export type LeadCreateWithoutFollowUpsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   activities?: Prisma.LeadActivityCreateNestedManyWithoutLeadInput
+  business: Prisma.BusinessCreateNestedOneWithoutLeadsInput
 }
 
 export type LeadUncheckedCreateWithoutFollowUpsInput = {
   id?: string
   sessionId: string
   customerName?: string | null
+  customerPhone?: string | null
+  businessId: string
   budgetInr?: number | null
   location?: string | null
   propertyType?: string | null
@@ -732,6 +848,7 @@ export type LeadUpdateWithoutFollowUpsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sessionId?: Prisma.StringFieldUpdateOperationsInput | string
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   budgetInr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   propertyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -743,12 +860,15 @@ export type LeadUpdateWithoutFollowUpsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activities?: Prisma.LeadActivityUpdateManyWithoutLeadNestedInput
+  business?: Prisma.BusinessUpdateOneRequiredWithoutLeadsNestedInput
 }
 
 export type LeadUncheckedUpdateWithoutFollowUpsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sessionId?: Prisma.StringFieldUpdateOperationsInput | string
   customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessId?: Prisma.StringFieldUpdateOperationsInput | string
   budgetInr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   propertyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -760,6 +880,163 @@ export type LeadUncheckedUpdateWithoutFollowUpsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   activities?: Prisma.LeadActivityUncheckedUpdateManyWithoutLeadNestedInput
+}
+
+export type LeadCreateWithoutBusinessInput = {
+  id?: string
+  sessionId: string
+  customerName?: string | null
+  customerPhone?: string | null
+  budgetInr?: number | null
+  location?: string | null
+  propertyType?: string | null
+  leadStatus?: string
+  leadScore?: number
+  leadPriority?: string
+  leadSource?: string
+  nextQuestion?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  activities?: Prisma.LeadActivityCreateNestedManyWithoutLeadInput
+  followUps?: Prisma.LeadFollowUpCreateNestedManyWithoutLeadInput
+}
+
+export type LeadUncheckedCreateWithoutBusinessInput = {
+  id?: string
+  sessionId: string
+  customerName?: string | null
+  customerPhone?: string | null
+  budgetInr?: number | null
+  location?: string | null
+  propertyType?: string | null
+  leadStatus?: string
+  leadScore?: number
+  leadPriority?: string
+  leadSource?: string
+  nextQuestion?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  activities?: Prisma.LeadActivityUncheckedCreateNestedManyWithoutLeadInput
+  followUps?: Prisma.LeadFollowUpUncheckedCreateNestedManyWithoutLeadInput
+}
+
+export type LeadCreateOrConnectWithoutBusinessInput = {
+  where: Prisma.LeadWhereUniqueInput
+  create: Prisma.XOR<Prisma.LeadCreateWithoutBusinessInput, Prisma.LeadUncheckedCreateWithoutBusinessInput>
+}
+
+export type LeadCreateManyBusinessInputEnvelope = {
+  data: Prisma.LeadCreateManyBusinessInput | Prisma.LeadCreateManyBusinessInput[]
+  skipDuplicates?: boolean
+}
+
+export type LeadUpsertWithWhereUniqueWithoutBusinessInput = {
+  where: Prisma.LeadWhereUniqueInput
+  update: Prisma.XOR<Prisma.LeadUpdateWithoutBusinessInput, Prisma.LeadUncheckedUpdateWithoutBusinessInput>
+  create: Prisma.XOR<Prisma.LeadCreateWithoutBusinessInput, Prisma.LeadUncheckedCreateWithoutBusinessInput>
+}
+
+export type LeadUpdateWithWhereUniqueWithoutBusinessInput = {
+  where: Prisma.LeadWhereUniqueInput
+  data: Prisma.XOR<Prisma.LeadUpdateWithoutBusinessInput, Prisma.LeadUncheckedUpdateWithoutBusinessInput>
+}
+
+export type LeadUpdateManyWithWhereWithoutBusinessInput = {
+  where: Prisma.LeadScalarWhereInput
+  data: Prisma.XOR<Prisma.LeadUpdateManyMutationInput, Prisma.LeadUncheckedUpdateManyWithoutBusinessInput>
+}
+
+export type LeadScalarWhereInput = {
+  AND?: Prisma.LeadScalarWhereInput | Prisma.LeadScalarWhereInput[]
+  OR?: Prisma.LeadScalarWhereInput[]
+  NOT?: Prisma.LeadScalarWhereInput | Prisma.LeadScalarWhereInput[]
+  id?: Prisma.StringFilter<"Lead"> | string
+  sessionId?: Prisma.StringFilter<"Lead"> | string
+  customerName?: Prisma.StringNullableFilter<"Lead"> | string | null
+  customerPhone?: Prisma.StringNullableFilter<"Lead"> | string | null
+  businessId?: Prisma.StringFilter<"Lead"> | string
+  budgetInr?: Prisma.IntNullableFilter<"Lead"> | number | null
+  location?: Prisma.StringNullableFilter<"Lead"> | string | null
+  propertyType?: Prisma.StringNullableFilter<"Lead"> | string | null
+  leadStatus?: Prisma.StringFilter<"Lead"> | string
+  leadScore?: Prisma.IntFilter<"Lead"> | number
+  leadPriority?: Prisma.StringFilter<"Lead"> | string
+  leadSource?: Prisma.StringFilter<"Lead"> | string
+  nextQuestion?: Prisma.StringNullableFilter<"Lead"> | string | null
+  createdAt?: Prisma.DateTimeFilter<"Lead"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"Lead"> | Date | string
+}
+
+export type LeadCreateManyBusinessInput = {
+  id?: string
+  sessionId: string
+  customerName?: string | null
+  customerPhone?: string | null
+  budgetInr?: number | null
+  location?: string | null
+  propertyType?: string | null
+  leadStatus?: string
+  leadScore?: number
+  leadPriority?: string
+  leadSource?: string
+  nextQuestion?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type LeadUpdateWithoutBusinessInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  sessionId?: Prisma.StringFieldUpdateOperationsInput | string
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetInr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  propertyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leadStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  leadScore?: Prisma.IntFieldUpdateOperationsInput | number
+  leadPriority?: Prisma.StringFieldUpdateOperationsInput | string
+  leadSource?: Prisma.StringFieldUpdateOperationsInput | string
+  nextQuestion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activities?: Prisma.LeadActivityUpdateManyWithoutLeadNestedInput
+  followUps?: Prisma.LeadFollowUpUpdateManyWithoutLeadNestedInput
+}
+
+export type LeadUncheckedUpdateWithoutBusinessInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  sessionId?: Prisma.StringFieldUpdateOperationsInput | string
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetInr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  propertyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leadStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  leadScore?: Prisma.IntFieldUpdateOperationsInput | number
+  leadPriority?: Prisma.StringFieldUpdateOperationsInput | string
+  leadSource?: Prisma.StringFieldUpdateOperationsInput | string
+  nextQuestion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  activities?: Prisma.LeadActivityUncheckedUpdateManyWithoutLeadNestedInput
+  followUps?: Prisma.LeadFollowUpUncheckedUpdateManyWithoutLeadNestedInput
+}
+
+export type LeadUncheckedUpdateManyWithoutBusinessInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  sessionId?: Prisma.StringFieldUpdateOperationsInput | string
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  budgetInr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  propertyType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leadStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  leadScore?: Prisma.IntFieldUpdateOperationsInput | number
+  leadPriority?: Prisma.StringFieldUpdateOperationsInput | string
+  leadSource?: Prisma.StringFieldUpdateOperationsInput | string
+  nextQuestion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -806,6 +1083,8 @@ export type LeadSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   id?: boolean
   sessionId?: boolean
   customerName?: boolean
+  customerPhone?: boolean
+  businessId?: boolean
   budgetInr?: boolean
   location?: boolean
   propertyType?: boolean
@@ -818,6 +1097,7 @@ export type LeadSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   updatedAt?: boolean
   activities?: boolean | Prisma.Lead$activitiesArgs<ExtArgs>
   followUps?: boolean | Prisma.Lead$followUpsArgs<ExtArgs>
+  business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.LeadCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["lead"]>
 
@@ -825,6 +1105,8 @@ export type LeadSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   id?: boolean
   sessionId?: boolean
   customerName?: boolean
+  customerPhone?: boolean
+  businessId?: boolean
   budgetInr?: boolean
   location?: boolean
   propertyType?: boolean
@@ -835,12 +1117,15 @@ export type LeadSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   nextQuestion?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["lead"]>
 
 export type LeadSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   sessionId?: boolean
   customerName?: boolean
+  customerPhone?: boolean
+  businessId?: boolean
   budgetInr?: boolean
   location?: boolean
   propertyType?: boolean
@@ -851,12 +1136,15 @@ export type LeadSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   nextQuestion?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["lead"]>
 
 export type LeadSelectScalar = {
   id?: boolean
   sessionId?: boolean
   customerName?: boolean
+  customerPhone?: boolean
+  businessId?: boolean
   budgetInr?: boolean
   location?: boolean
   propertyType?: boolean
@@ -869,25 +1157,33 @@ export type LeadSelectScalar = {
   updatedAt?: boolean
 }
 
-export type LeadOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sessionId" | "customerName" | "budgetInr" | "location" | "propertyType" | "leadStatus" | "leadScore" | "leadPriority" | "leadSource" | "nextQuestion" | "createdAt" | "updatedAt", ExtArgs["result"]["lead"]>
+export type LeadOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sessionId" | "customerName" | "customerPhone" | "businessId" | "budgetInr" | "location" | "propertyType" | "leadStatus" | "leadScore" | "leadPriority" | "leadSource" | "nextQuestion" | "createdAt" | "updatedAt", ExtArgs["result"]["lead"]>
 export type LeadInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   activities?: boolean | Prisma.Lead$activitiesArgs<ExtArgs>
   followUps?: boolean | Prisma.Lead$followUpsArgs<ExtArgs>
+  business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.LeadCountOutputTypeDefaultArgs<ExtArgs>
 }
-export type LeadIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
-export type LeadIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type LeadIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+}
+export type LeadIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+}
 
 export type $LeadPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Lead"
   objects: {
     activities: Prisma.$LeadActivityPayload<ExtArgs>[]
     followUps: Prisma.$LeadFollowUpPayload<ExtArgs>[]
+    business: Prisma.$BusinessPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     sessionId: string
     customerName: string | null
+    customerPhone: string | null
+    businessId: string
     budgetInr: number | null
     location: string | null
     propertyType: string | null
@@ -1294,6 +1590,7 @@ export interface Prisma__LeadClient<T, Null = never, ExtArgs extends runtime.Typ
   readonly [Symbol.toStringTag]: "PrismaPromise"
   activities<T extends Prisma.Lead$activitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Lead$activitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeadActivityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   followUps<T extends Prisma.Lead$followUpsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Lead$followUpsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeadFollowUpPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  business<T extends Prisma.BusinessDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BusinessDefaultArgs<ExtArgs>>): Prisma.Prisma__BusinessClient<runtime.Types.Result.GetResult<Prisma.$BusinessPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1326,6 +1623,8 @@ export interface LeadFieldRefs {
   readonly id: Prisma.FieldRef<"Lead", 'String'>
   readonly sessionId: Prisma.FieldRef<"Lead", 'String'>
   readonly customerName: Prisma.FieldRef<"Lead", 'String'>
+  readonly customerPhone: Prisma.FieldRef<"Lead", 'String'>
+  readonly businessId: Prisma.FieldRef<"Lead", 'String'>
   readonly budgetInr: Prisma.FieldRef<"Lead", 'Int'>
   readonly location: Prisma.FieldRef<"Lead", 'String'>
   readonly propertyType: Prisma.FieldRef<"Lead", 'String'>
@@ -1590,6 +1889,10 @@ export type LeadCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions
    */
   data: Prisma.LeadCreateManyInput | Prisma.LeadCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LeadIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1660,6 +1963,10 @@ export type LeadUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many Leads to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LeadIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
