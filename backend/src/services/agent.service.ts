@@ -3,6 +3,7 @@ import "dotenv/config";
 import OpenAI from "openai";
 import { searchKnowledgeChunks } from "./knowledge.service.js";
 import { findAvailableProperties } from "./inventory.service.js";
+import { calculateAICost } from "./ai-cost.service.js";
 
 
 const systemPrompt = `
@@ -67,7 +68,6 @@ PHONE NUMBER COLLECTION:
 - If the customer does not provide a phone number, return null for customer_phone.
 - If the customer provides a phone number, extract it accurately.
 `;
-
 
 // Schema for extracting customer lead information
 const customerSchema = {
@@ -307,6 +307,8 @@ export async function runAgent(
   const totalStartTime = Date.now();
   const MAX_TOOL_ROUNDS = 5;
   let toolRound = 0;
+  let totalInputTokens = 0;
+  let totalOutputTokens = 0;
 
   // Retrieve active knowledge documents for this business
 // Retrieve relevant knowledge based on the customer's question
@@ -323,7 +325,6 @@ Category: ${chunk.document.category}
 Content: ${chunk.content}
 `).join("\n")
   : "No relevant business knowledge was found for this question.";
-
 
   // First request to OpenAI
   let response = await openai.responses.create({
@@ -359,11 +360,23 @@ KNOWLEDGE RULES:
     },
   });
 
+  let totalEstimatedCostUSD = 0;
+
+if (response.usage) {
+  const firstCost = calculateAICost(response.usage);
+  totalEstimatedCostUSD += firstCost.estimatedCostUSD;
+  console.log("First response estimated cost:", firstCost.estimatedCostUSD);
+}
+
+totalInputTokens += response.usage?.input_tokens ?? 0;
+totalOutputTokens += response.usage?.output_tokens ?? 0;
+
   console.log(
     "First OpenAI response:",
     Date.now() - totalStartTime,
     "ms"
   );
+  console.log("First OpenAI token usage:", response.usage);
 
   // Continue while OpenAI requests function calls
   while (true) {
@@ -426,6 +439,20 @@ KNOWLEDGE RULES:
       },
     });
 
+    if (response.usage) {
+  const toolRoundCost = calculateAICost(response.usage);
+  totalEstimatedCostUSD += toolRoundCost.estimatedCostUSD;
+  console.log("Tool round estimated cost:", toolRoundCost.estimatedCostUSD);
+}
+
+    totalInputTokens += response.usage?.input_tokens ?? 0;
+totalOutputTokens += response.usage?.output_tokens ?? 0;
+
+    console.log(
+  `OpenAI token usage after tool round ${toolRound}:`,
+  response.usage
+);
+
     // Measure follow-up OpenAI response
     console.log(
       `OpenAI response after tool round ${toolRound}:`,
@@ -457,15 +484,24 @@ KNOWLEDGE RULES:
   const leadScoring = calculateLeadScore(result);
   result.lead_score = leadScoring.score;
   result.lead_priority = leadScoring.priority;
+console.log("Total conversation input tokens:", totalInputTokens);
+console.log("Total conversation output tokens:", totalOutputTokens);
+console.log(
+  "Total conversation tokens:",
+  totalInputTokens + totalOutputTokens
+);
+
+console.log("Estimated AI conversation cost:", {
+  totalEstimatedCostUSD: Number(
+    totalEstimatedCostUSD.toFixed(10)
+  ),
+});
+
   return {
     responseId: response.id,
     result,
   };
 }
-
-
-
-
 
 
 // Initialize OpenAI client

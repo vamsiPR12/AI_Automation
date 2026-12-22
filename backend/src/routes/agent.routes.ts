@@ -9,6 +9,12 @@ import {cleanupExpiredSessions,getConversation,
 
 const router = Router();
 
+let totalChatRequests = 0;
+let failedChatRequests = 0;
+
+let totalTaskAttempts = 0;
+let successfulTaskAttempts = 0;
+
 const allowedLeadSources = [
   "website",
   "phone",
@@ -20,6 +26,36 @@ const allowedLeadSources = [
 
 
 router.post("/chat", async (req: Request, res: Response) => {
+  totalChatRequests++;
+
+res.on("finish", () => {
+  if (res.statusCode >= 400) {
+    failedChatRequests++;
+  }
+
+  const failureRate =
+    totalChatRequests === 0
+      ? 0
+      : (failedChatRequests / totalChatRequests) * 100;
+
+  console.log("Chat request metrics:", {
+    totalRequests: totalChatRequests,
+    failedRequests: failedChatRequests,
+    successfulRequests: totalChatRequests - failedChatRequests,
+    failureRate: `${failureRate.toFixed(2)}%`,
+  });
+  const taskSuccessRate =
+  totalTaskAttempts === 0
+    ? 0
+    : (successfulTaskAttempts / totalTaskAttempts) * 100;
+
+console.log("Task success metrics:", {
+  totalTaskAttempts,
+  successfulTaskAttempts,
+  failedTaskAttempts: totalTaskAttempts - successfulTaskAttempts,
+  taskSuccessRate: `${taskSuccessRate.toFixed(2)}%`,
+});
+});
   try {
     await cleanupExpiredSessions();
 
@@ -63,7 +99,7 @@ if (
     // Retrieve existing conversation
     const existingSession = await getConversation(sessionId);
     const previousResponseId = existingSession?.responseId;
-
+totalTaskAttempts++;
     // Execute AI agent
 
 const { responseId, result } = await runAgent(
@@ -93,6 +129,7 @@ const { responseId, result } = await runAgent(
   lead_source: leadSource ?? "unknown",
   next_question: result.next_question,
 });
+successfulTaskAttempts++;
     } catch (databaseError) {
       console.error("Lead persistence error:", databaseError);
 
@@ -121,7 +158,6 @@ const { responseId, result } = await runAgent(
     });
   } catch (error) {
     console.error("AI agent error:", error);
-
     return res.status(502).json({
       success: false,
       error: "AI service temporarily unavailable",
@@ -129,6 +165,16 @@ const { responseId, result } = await runAgent(
   }
 });
 
+
+const taskSuccessRate =
+  (successfulTaskAttempts / totalTaskAttempts) * 100;
+
+console.log("Task success metrics:", {
+  totalTaskAttempts,
+  successfulTaskAttempts,
+  failedTaskAttempts: totalTaskAttempts - successfulTaskAttempts,
+  taskSuccessRate: `${taskSuccessRate.toFixed(2)}%`,
+});
 
 
 
