@@ -81,3 +81,8 @@ export type PropertyInventory = Prisma.PropertyInventoryModel
  * 
  */
 export type KnowledgeChunk = Prisma.KnowledgeChunkModel
+/**
+ * Model User
+ * 
+ */
+export type User = Prisma.UserModel

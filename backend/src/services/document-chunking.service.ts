@@ -34,12 +34,26 @@ export function splitTextIntoChunks(
 
     if (end < cleanedText.length) {
       const paragraphBreak = cleanedText.lastIndexOf("\n", end);
-      const sentenceBreak = cleanedText.lastIndexOf(". ", end);
-      const boundary = Math.max(paragraphBreak, sentenceBreak);
 
-      if (boundary > start + chunkSize * 0.5) {
-        end = boundary + 1;
-      }
+const sentenceBreaks = [
+  cleanedText.lastIndexOf(". ", end),
+  cleanedText.lastIndexOf("? ", end),
+  cleanedText.lastIndexOf("! ", end),
+];
+
+const sentenceBreak = Math.max(...sentenceBreaks);
+
+const boundary = Math.max(
+  paragraphBreak,
+  sentenceBreak
+);
+
+      if (
+  boundary > start + chunkSize * 0.5 &&
+  boundary < end
+) {
+  end = boundary + 1;
+}
     }
 
     const content = cleanedText.slice(start, end).trim();
@@ -59,13 +73,30 @@ export function splitTextIntoChunks(
 
    start = end - overlap;
 
-// Move to the next word boundary to avoid partial words
-while (
-  start < end &&
-  start < cleanedText.length &&
-  !/\s/.test(cleanedText[start] ?? "")
-) {
-  start++;
+// Move to the next sentence boundary when possible
+const nextSentenceBreaks = [
+  cleanedText.indexOf(". ", start),
+  cleanedText.indexOf("? ", start),
+  cleanedText.indexOf("! ", start),
+  cleanedText.indexOf("\n", start),
+].filter(
+  (position) =>
+    position !== -1 &&
+    position < end &&
+    position >= end - overlap
+);
+
+if (nextSentenceBreaks.length > 0) {
+  start = Math.min(...nextSentenceBreaks) + 2;
+} else {
+  // Fallback: move to the next word boundary
+  while (
+    start < end &&
+    start < cleanedText.length &&
+    !/\s/.test(cleanedText[start] ?? "")
+  ) {
+    start++;
+  }
 }
   }
 

@@ -205,6 +205,7 @@ export async function searchKnowledgeDocuments(
 }
 
 
+
 export async function searchKnowledgeChunks(
   businessId: string,
   query: string
@@ -257,39 +258,48 @@ export async function searchKnowledgeChunks(
         },
       },
     },
-    take: 20,
+    take: 100,
   });
 
   const rankedChunks = chunks.map((chunk) => {
     const content = chunk.content.toLowerCase();
 
-    let score = 0;
     let matchedKeywords = 0;
+    let totalOccurrences = 0;
 
     for (const keyword of keywords) {
       const occurrences = content.split(keyword).length - 1;
 
       if (occurrences > 0) {
         matchedKeywords++;
-        score += occurrences;
+        totalOccurrences += occurrences;
       }
     }
 
-    // Give a bonus when every query keyword matches.
-    if (matchedKeywords === keywords.length) {
-      score += 5;
-    }
+    const coverage = matchedKeywords / keywords.length;
+
+    const frequencyScore = Math.min(
+      totalOccurrences / keywords.length,
+      3
+    );
+
+    const score = coverage * 0.8 +
+      (frequencyScore / 3) * 0.2;
 
     return {
       chunk,
       score,
+      matchedKeywords,
     };
   });
 
-  rankedChunks.sort((a, b) => b.score - a.score);
+  const MIN_RELEVANCE_SCORE = 0.4;
 
   return rankedChunks
+    .filter((item) => item.score >= MIN_RELEVANCE_SCORE)
+    .sort((a, b) => b.score - a.score)
     .slice(0, 10)
     .map((item) => item.chunk);
 }
+
 

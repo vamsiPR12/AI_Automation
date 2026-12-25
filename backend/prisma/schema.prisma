@@ -7,6 +7,13 @@ datasource db {
   provider = "postgresql"
 }
 
+enum TeamRole {
+  business_owner
+  administrator
+  manager
+  sales_executive
+}
+
 model LeadActivity {
   id             String   @id @default(uuid())
   leadId         String
@@ -78,6 +85,7 @@ model Business {
 
   knowledgeDocuments KnowledgeDocument[]
   properties         PropertyInventory[]
+  users User[]
   leads Lead[]
 
   @@index([industry])
@@ -137,4 +145,23 @@ model KnowledgeChunk {
 
   @@unique([documentId, chunkIndex])
   @@index([documentId])
+}
+
+model User {
+  id            String   @id @default(uuid())
+  fullName      String
+  email         String   @unique
+  phone         String?
+  passwordHash  String
+  role          TeamRole
+  emailVerified Boolean  @default(false)
+  active        Boolean  @default(true)
+  businessId    String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId])
+  @@index([role])
 }
