@@ -1,439 +1,146 @@
-
 import { Router } from "express";
-import type { Request, Response } from "express";
+import type { Response } from "express";
+import { authenticateToken, type AuthenticatedRequest } from "../middleware/auth.middleware.js";
 import {
-  getAllLeads,
-  getLeadById,
-  updateLead,
-  updateLeadStatus,
-  deleteLead,
-  getLeadActivities,
-  getRecentLeadActivities,
-  getLeadTrends,
-  getDashboardSummary,
+  addLeadNote, createCrmLead, deleteLead, getAllLeads, getLeadActivities,
+  getLeadById, getRecentLeadActivities, importCrmLeads, updateCrmLead, updateLeadStatus,
 } from "../services/lead.service.js";
 
-
 const router = Router();
+const allowedStatuses = ["new", "contacted", "interested", "qualified", "site_visit_scheduled", "negotiation", "converted", "lost"];
+const allowedPriorities = ["low", "medium", "high"];
+const allowedSources = ["website", "whatsapp", "phone", "property_portal", "referral", "social_media", "unknown"];
+const isValidUuid = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
+const businessId = (req: AuthenticatedRequest) => req.user!.businessId;
+const respondError = (res: Response, error: unknown) => {
+  if (error instanceof Error && error.message === "INVALID_ASSIGNEE") return res.status(400).json({ success: false, error: "Assigned salesperson does not belong to this business or is inactive" });
+  if (typeof error === "object" && error !== null && "code" in error && error.code === "P2002") return res.status(409).json({ success: false, error: "A lead with this phone number already exists in this business" });
+  console.error("Lead API error:", error);
+  return res.status(500).json({ success: false, error: "Unable to complete lead request" });
+};
 
-// GET all leads with filtering and pagination
-router.get("/", async (req: Request, res: Response) => {
+// All CRM lead routes require a valid login. The public AI intake route is mounted separately.
+router.use(authenticateToken);
+
+router.get("/", async (req: AuthenticatedRequest, res: Response) => {
   try {
     const page = Number(req.query.page ?? 1);
-    const limit = Number(req.query.limit ?? 10);
-
-    if (
-      !Number.isInteger(page) ||
-      !Number.isInteger(limit) ||
-      page < 1 ||
-      limit < 1 ||
-      limit > 100
-    ) {
-      return res.status(400).json({
-        success: false,
-        error: "Page must be positive and limit must be between 1 and 100",
-      });
+    const limit = Number(req.query.limit ?? 100);
+    if (!Number.isInteger(page) || page < 1 || !Number.isInteger(limit) || limit < 1 || limit > 500) {
+      return res.status(400).json({ success: false, error: "Invalid page or limit" });
     }
-
-    const status =
-      typeof req.query.status === "string"
-        ? req.query.status.trim()
-        : undefined;
-
-    const priority =
-      typeof req.query.priority === "string"
-        ? req.query.priority.trim()
-        : undefined;
-
-    const search =
-      typeof req.query.search === "string"
-        ? req.query.search.trim()
-        : undefined;
-
-    const result = await getAllLeads({
-      page,
-      limit,
-      ...(status ? { status } : {}),
-      ...(priority ? { priority } : {}),
-      ...(search ? { search } : {}),
-    });
-
-    return res.status(200).json({
-      success: true,
-      ...result,
-    });
-  } catch (error) {
-    console.error("Get leads error:", error);
-
-    return res.status(500).json({
-      success: false,
-      error: "Unable to retrieve leads",
-    });
-  }
+    const status = typeof req.query.status === "string" ? req.query.status : undefined;
+    const priority = typeof req.query.priority === "string" ? req.query.priority : undefined;
+    const search = typeof req.query.search === "string" ? req.query.search.trim() : undefined;
+    const result = await getAllLeads({ businessId: businessId(req), page, limit, ...(status ? { status } : {}), ...(priority ? { priority } : {}), ...(search ? { search } : {}) });
+    return res.json({ success: true, data: result.leads, pagination: result.pagination });
+  } catch (error) { return respondError(res, error); }
 });
 
-// GET recent activities across all leads
-router.get("/recent-activities", async (req: Request, res: Response) => {
+router.get("/recent-activities", async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const limit = Number(req.query.limit ?? 10);
+    const limit = Number(req.query.limit ?? 8);
+    if (!Number.isInteger(limit) || limit < 1 || limit > 100) return res.status(400).json({ success: false, error: "Limit must be between 1 and 100" });
+    const activities = await getRecentLeadActivities(businessId(req), limit);
+    return res.json({ success: true, data: activities });
+  } catch (error) { return respondError(res, error); }
+});
 
-    if (
-      !Number.isInteger(limit) ||
-      limit < 1 ||
-      limit > 100
-    ) {
-      return res.status(400).json({
-        success: false,
-        error: "Limit must be an integer between 1 and 100",
-      });
+router.post("/import", async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const leads = req.body?.leads;
+    if (!Array.isArray(leads) || leads.length < 1 || leads.length > 500) return res.status(400).json({ success: false, error: "Provide between 1 and 500 leads" });
+    for (const lead of leads) {
+      if (!lead || typeof lead.name !== "string" || !lead.name.trim() || typeof lead.phone !== "string" || !/^\+?[\d\s-]{10,16}$/.test(lead.phone)) return res.status(400).json({ success: false, error: "Every lead must have a valid name and phone number" });
+      if (lead.source !== undefined && !allowedSources.includes(lead.source)) return res.status(400).json({ success: false, error: "Invalid lead source" });
     }
-
-    const activities = await getRecentLeadActivities(limit);
-
-    return res.status(200).json({
-      success: true,
-      totalActivities: activities.length,
-      activities,
-    });
-  } catch (error) {
-    console.error("Recent lead activities error:", error);
-
-    return res.status(500).json({
-      success: false,
-      error: "Unable to retrieve recent lead activities",
-    });
-  }
+    const result = await importCrmLeads(leads, businessId(req));
+    return res.status(201).json({ success: true, data: result });
+  } catch (error) { return respondError(res, error); }
 });
 
-//get lead trends
-router.get("/trends", async (req: Request, res: Response) => {
-  try {
-    const days = Number(req.query.days ?? 30);
-
-    if (
-      !Number.isInteger(days) ||
-      days < 1 ||
-      days > 365
-    ) {
-      return res.status(400).json({
-        success: false,
-        error: "Days must be an integer between 1 and 365",
-      });
-    }
-
-    const trends = await getLeadTrends(days);
-
-    return res.status(200).json({
-      success: true,
-      trends,
-    });
-  } catch (error) {
-    console.error("Get lead trends error:", error);
-
-    return res.status(500).json({
-      success: false,
-      error: "Unable to retrieve lead trends",
-    });
-  }
-});
-
-
-// GET dashboard summary
-router.get("/dashboard", async (_req: Request, res: Response) => {
-  try {
-    const dashboard = await getDashboardSummary();
-
-    return res.status(200).json({
-      success: true,
-      dashboard,
-    });
-  } catch (error) {
-    console.error("Dashboard summary error:", error);
-
-    return res.status(500).json({
-      success: false,
-      error: "Unable to retrieve dashboard summary",
-    });
-  }
-});
-
-
-router.get("/:id/activities", async (req: Request, res: Response) => {
+router.get("/:id/activities", async (req: AuthenticatedRequest, res: Response) => {
   try {
     const id = req.params.id;
-
-    if (typeof id !== "string" || !isValidUuid(id)) {
-      return res.status(400).json({
-        success: false,
-        error: "Valid lead UUID is required",
-      });
-    }
-
-    const activities = await getLeadActivities(id);
-
-    if (activities === null) {
-      return res.status(404).json({
-        success: false,
-        error: "Lead not found",
-      });
-    }
-
-    return res.status(200).json({
-      success: true,
-      totalActivities: activities.length,
-      activities,
-    });
-  } catch (error) {
-    console.error("Get lead activities error:", error);
-
-    return res.status(500).json({
-      success: false,
-      error: "Unable to retrieve lead activities",
-    });
-  }
+    if (typeof id !== "string" || !isValidUuid(id)) return res.status(400).json({ success: false, error: "Valid lead UUID is required" });
+    const activities = await getLeadActivities(id, businessId(req));
+    if (!activities) return res.status(404).json({ success: false, error: "Lead not found" });
+    return res.json({ success: true, data: activities });
+  } catch (error) { return respondError(res, error); }
 });
 
-// GET one lead by database ID
-router.get("/:id", async (req: Request, res: Response) => {
+router.post("/:id/notes", async (req: AuthenticatedRequest, res: Response) => {
   try {
     const id = req.params.id;
-
-if (typeof id !== "string" || !id.trim()) {
-  return res.status(400).json({
-    success: false,
-    error: "Valid lead ID is required",
-  });
-}
-
-    const lead = await getLeadById(id);
-
-    if (!lead) {
-      return res.status(404).json({
-        success: false,
-        error: "Lead not found",
-      });
-    }
-
-    return res.status(200).json({
-      success: true,
-      lead,
-    });
-  } catch (error) {
-    console.error("Get lead error:", error);
-
-    return res.status(500).json({
-      success: false,
-      error: "Unable to retrieve lead",
-    });
-  }
+    const text = req.body?.text;
+    if (typeof id !== "string" || !isValidUuid(id)) return res.status(400).json({ success: false, error: "Valid lead UUID is required" });
+    if (typeof text !== "string" || !text.trim() || text.length > 5000) return res.status(400).json({ success: false, error: "Note must contain 1 to 5000 characters" });
+    const lead = await addLeadNote(id, businessId(req), text.trim(), req.user!.userId);
+    if (!lead) return res.status(404).json({ success: false, error: "Lead not found" });
+    return res.status(201).json({ success: true, data: lead });
+  } catch (error) { return respondError(res, error); }
 });
 
-
-const allowedStatuses = [
-  "new",
-  "interested",
-  "qualified",
-  "contacted",
-  "converted",
-  "closed",
-];
-
-const isValidUuid = (id: string) =>
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
-
-// PATCH: Update lead details
-router.patch("/:id", async (req: Request, res: Response) => {
+router.get("/:id", async (req: AuthenticatedRequest, res: Response) => {
   try {
     const id = req.params.id;
-
-    if (typeof id !== "string" || !isValidUuid(id)) {
-      return res.status(400).json({
-        success: false,
-        error: "Valid lead UUID is required",
-      });
-    }
-
-    const {
-      customerName,
-      budgetInr,
-      location,
-      propertyType,
-      nextQuestion,
-    } = req.body ?? {};
-
-    const allowedFields = [
-      "customerName",
-      "budgetInr",
-      "location",
-      "propertyType",
-      "nextQuestion",
-    ];
-
-    if (
-      typeof req.body !== "object" ||
-      req.body === null ||
-      Array.isArray(req.body) ||
-      Object.keys(req.body).length === 0 ||
-      Object.keys(req.body).some((key) => !allowedFields.includes(key))
-    ) {
-      return res.status(400).json({
-        success: false,
-        error: "Provide at least one valid field to update",
-      });
-    }
-
-    if (
-      customerName !== undefined &&
-      customerName !== null &&
-      typeof customerName !== "string"
-    ) {
-      return res.status(400).json({ success: false, error: "customerName must be a string or null" });
-    }
-
-    if (
-      budgetInr !== undefined &&
-      budgetInr !== null &&
-      (!Number.isInteger(budgetInr) || budgetInr < 0)
-    ) {
-      return res.status(400).json({ success: false, error: "budgetInr must be a non-negative integer or null" });
-    }
-
-    if (
-      location !== undefined &&
-      location !== null &&
-      typeof location !== "string"
-    ) {
-      return res.status(400).json({ success: false, error: "location must be a string or null" });
-    }
-
-    if (
-      propertyType !== undefined &&
-      propertyType !== null &&
-      typeof propertyType !== "string"
-    ) {
-      return res.status(400).json({ success: false, error: "propertyType must be a string or null" });
-    }
-
-    if (
-      nextQuestion !== undefined &&
-      nextQuestion !== null &&
-      typeof nextQuestion !== "string"
-    ) {
-      return res.status(400).json({ success: false, error: "nextQuestion must be a string or null" });
-    }
-
-    const lead = await updateLead(id, {
-      ...(customerName !== undefined ? { customerName } : {}),
-      ...(budgetInr !== undefined ? { budgetInr } : {}),
-      ...(location !== undefined ? { location } : {}),
-      ...(propertyType !== undefined ? { propertyType } : {}),
-      ...(nextQuestion !== undefined ? { nextQuestion } : {}),
-    });
-
-    return res.status(200).json({ success: true, lead });
-  } catch (error) {
-    console.error("Update lead error:", error);
-
-    if (
-      typeof error === "object" &&
-      error !== null &&
-      "code" in error &&
-      error.code === "P2025"
-    ) {
-      return res.status(404).json({ success: false, error: "Lead not found" });
-    }
-
-    return res.status(500).json({ success: false, error: "Unable to update lead" });
-  }
+    if (typeof id !== "string" || !isValidUuid(id)) return res.status(400).json({ success: false, error: "Valid lead UUID is required" });
+    const lead = await getLeadById(id, businessId(req));
+    if (!lead) return res.status(404).json({ success: false, error: "Lead not found" });
+    return res.json({ success: true, data: lead });
+  } catch (error) { return respondError(res, error); }
 });
 
-// PATCH: Change lead status
-router.patch("/:id/status", async (req: Request, res: Response) => {
+router.post("/", async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const body = req.body ?? {};
+    if (typeof body.name !== "string" || !body.name.trim() || typeof body.phone !== "string" || !/^\+?[\d\s-]{10,16}$/.test(body.phone)) return res.status(400).json({ success: false, error: "Customer name and a valid phone number are required" });
+    if (body.status !== undefined && !allowedStatuses.includes(body.status)) return res.status(400).json({ success: false, error: "Invalid lead status" });
+    if (body.priority !== undefined && !allowedPriorities.includes(body.priority)) return res.status(400).json({ success: false, error: "Invalid lead priority" });
+    if (body.source !== undefined && !allowedSources.includes(body.source)) return res.status(400).json({ success: false, error: "Invalid lead source" });
+    if (body.budget !== undefined && body.budget !== null && (!Number.isSafeInteger(body.budget) || body.budget < 0)) return res.status(400).json({ success: false, error: "Budget must be a non-negative INR integer" });
+    const lead = await createCrmLead(body, businessId(req));
+    return res.status(201).json({ success: true, data: lead });
+  } catch (error) { return respondError(res, error); }
+});
+
+router.patch("/:id/status", async (req: AuthenticatedRequest, res: Response) => {
   try {
     const id = req.params.id;
-
-    if (typeof id !== "string" || !isValidUuid(id)) {
-      return res.status(400).json({
-        success: false,
-        error: "Valid lead UUID is required",
-      });
-    }
-
-    const { status } = req.body ?? {};
-
-    if (
-      typeof status !== "string" ||
-      !allowedStatuses.includes(status)
-    ) {
-      return res.status(400).json({
-        success: false,
-        error: `Status must be one of: ${allowedStatuses.join(", ")}`,
-      });
-    }
-
-    const lead = await updateLeadStatus(id, status);
-
-    return res.status(200).json({ success: true, lead });
-  } catch (error) {
-    console.error("Update lead status error:", error);
-
-    if (
-  error instanceof Error &&
-  error.message === "LEAD_NOT_FOUND"
-) {
-  return res.status(404).json({
-    success: false,
-    error: "Lead not found",
-  });
-}
-
-console.error("Update lead status error:", error);
-
-return res.status(500).json({
-  success: false,
-  error: "Unable to update lead status",
-});
-  }
+    const status = req.body?.status;
+    if (typeof id !== "string" || !isValidUuid(id)) return res.status(400).json({ success: false, error: "Valid lead UUID is required" });
+    if (typeof status !== "string" || !allowedStatuses.includes(status)) return res.status(400).json({ success: false, error: "Invalid lead status" });
+    const lead = await updateLeadStatus(id, businessId(req), status);
+    if (!lead) return res.status(404).json({ success: false, error: "Lead not found" });
+    return res.json({ success: true, data: await getLeadById(id, businessId(req)) });
+  } catch (error) { return respondError(res, error); }
 });
 
-// DELETE: Permanently delete a lead
-router.delete("/:id", async (req: Request, res: Response) => {
+router.patch("/:id", async (req: AuthenticatedRequest, res: Response) => {
   try {
     const id = req.params.id;
-
-    if (typeof id !== "string" || !isValidUuid(id)) {
-      return res.status(400).json({
-        success: false,
-        error: "Valid lead UUID is required",
-      });
-    }
-
-    await deleteLead(id);
-
-    return res.status(200).json({
-      success: true,
-      message: "Lead deleted successfully",
-    });
-  } catch (error) {
-    console.error("Delete lead error:", error);
-
-    if (
-      typeof error === "object" &&
-      error !== null &&
-      "code" in error &&
-      error.code === "P2025"
-    ) {
-      return res.status(404).json({ success: false, error: "Lead not found" });
-    }
-
-    return res.status(500).json({ success: false, error: "Unable to delete lead" });
-  }
+    if (typeof id !== "string" || !isValidUuid(id)) return res.status(400).json({ success: false, error: "Valid lead UUID is required" });
+    const body = req.body ?? {};
+    const allowed = ["name", "phone", "email", "location", "propertyType", "configuration", "budget", "purchasePurpose", "buyingTimeline", "source", "priority", "status", "assignedToId"];
+    if (!body || typeof body !== "object" || Array.isArray(body) || Object.keys(body).length === 0 || Object.keys(body).some((key) => !allowed.includes(key))) return res.status(400).json({ success: false, error: "Provide at least one supported field to update" });
+    if (body.status !== undefined && !allowedStatuses.includes(body.status)) return res.status(400).json({ success: false, error: "Invalid lead status" });
+    if (body.priority !== undefined && !allowedPriorities.includes(body.priority)) return res.status(400).json({ success: false, error: "Invalid lead priority" });
+    if (body.source !== undefined && !allowedSources.includes(body.source)) return res.status(400).json({ success: false, error: "Invalid lead source" });
+    if (body.budget !== undefined && body.budget !== null && (!Number.isSafeInteger(body.budget) || body.budget < 0)) return res.status(400).json({ success: false, error: "Budget must be a non-negative INR integer" });
+    const lead = await updateCrmLead(id, businessId(req), body);
+    if (!lead) return res.status(404).json({ success: false, error: "Lead not found" });
+    return res.json({ success: true, data: lead });
+  } catch (error) { return respondError(res, error); }
 });
 
-
-
-
-
-
+router.delete("/:id", async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const id = req.params.id;
+    if (typeof id !== "string" || !isValidUuid(id)) return res.status(400).json({ success: false, error: "Valid lead UUID is required" });
+    const deleted = await deleteLead(id, businessId(req));
+    if (!deleted) return res.status(404).json({ success: false, error: "Lead not found" });
+    return res.json({ success: true, data: null });
+  } catch (error) { return respondError(res, error); }
+});
 
 export default router;
