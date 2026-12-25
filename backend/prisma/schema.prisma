@@ -45,25 +45,48 @@ model LeadFollowUp {
 }
 
 model Lead {
-  id           String         @id @default(uuid())
-  sessionId    String         @unique
-  customerName String?
-  customerPhone String?
-  businessId String
-  budgetInr    Int?
-  location     String?
-  propertyType String?
-  leadStatus   String         @default("new")
-  leadScore    Int            @default(0)
-  leadPriority String         @default("low")
-  leadSource   String         @default("unknown")
-  nextQuestion String?
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @updatedAt
-  activities   LeadActivity[]
-  followUps    LeadFollowUp[]
-  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
-   @@unique([businessId, customerPhone])
+  id             String         @id @default(uuid())
+  sessionId      String         @unique
+  customerName   String?
+  customerPhone  String?
+  customerEmail  String?
+  businessId     String
+  budgetInr      Int?
+  location       String?
+  propertyType   String?
+  configuration  String?
+  purchasePurpose String?
+  buyingTimeline String?
+  leadStatus     String         @default("new")
+  leadScore      Int            @default(0)
+  leadPriority   String         @default("low")
+  leadSource     String         @default("unknown")
+  nextQuestion   String?
+  assignedToId   String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  activities     LeadActivity[]
+  followUps      LeadFollowUp[]
+  notes          LeadNote[]
+  assignedTo     User?          @relation("LeadAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  business       Business       @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@unique([businessId, customerPhone])
+  @@index([businessId])
+  @@index([assignedToId])
+}
+
+model LeadNote {
+  id        String   @id @default(uuid())
+  leadId    String
+  text      String
+  author    String
+  createdAt DateTime @default(now())
+
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([leadId])
+  @@index([createdAt])
 }
 
 model ConversationSession {
@@ -85,11 +108,10 @@ model Business {
 
   knowledgeDocuments KnowledgeDocument[]
   properties         PropertyInventory[]
-  users User[]
-  leads Lead[]
+  users              User[]
+  leads              Lead[]
 
   @@index([industry])
-  
 }
 
 model KnowledgeDocument {
@@ -133,7 +155,6 @@ model PropertyInventory {
   @@index([businessId, location, propertyType])
 }
 
-
 model KnowledgeChunk {
   id         String   @id @default(uuid())
   documentId String
@@ -141,7 +162,7 @@ model KnowledgeChunk {
   content    String
   createdAt  DateTime @default(now())
 
-  document KnowledgeDocument @relation(fields: [documentId],references: [id],onDelete: Cascade)
+  document KnowledgeDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
 
   @@unique([documentId, chunkIndex])
   @@index([documentId])
@@ -160,7 +181,8 @@ model User {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  business      Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  assignedLeads Lead[]   @relation("LeadAssignee")
 
   @@index([businessId])
   @@index([role])
