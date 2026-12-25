@@ -9,6 +9,7 @@ import followUpRoutes from "./routes/followup.routes.js";
 import knowledgeRoutes from "./routes/knowledge.routes.js";
 import inventoryRoutes from "./routes/inventory.routes.js";
 import authRoutes from "./routes/auth.routes.js";
+import employeeRoutes from "./routes/employee.routes.js";
 
 const app = express();
 
@@ -24,6 +25,9 @@ app.use(
 app.use(express.json());
 
 app.use("/api/auth", authRoutes);
+
+// Employee management (Master Admin only)
+app.use("/api/employees", employeeRoutes);
 
 // AI Agent
 app.use("/api/agent", agentRoutes);
