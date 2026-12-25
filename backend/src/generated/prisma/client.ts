@@ -57,6 +57,11 @@ export type LeadFollowUp = Prisma.LeadFollowUpModel
  */
 export type Lead = Prisma.LeadModel
 /**
+ * Model LeadNote
+ * 
+ */
+export type LeadNote = Prisma.LeadNoteModel
+/**
  * Model ConversationSession
  * 
  */

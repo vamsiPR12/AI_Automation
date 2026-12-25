@@ -54,6 +54,7 @@ export const ModelName = {
   LeadActivity: 'LeadActivity',
   LeadFollowUp: 'LeadFollowUp',
   Lead: 'Lead',
+  LeadNote: 'LeadNote',
   ConversationSession: 'ConversationSession',
   Business: 'Business',
   KnowledgeDocument: 'KnowledgeDocument',
@@ -108,20 +109,36 @@ export const LeadScalarFieldEnum = {
   sessionId: 'sessionId',
   customerName: 'customerName',
   customerPhone: 'customerPhone',
+  customerEmail: 'customerEmail',
   businessId: 'businessId',
   budgetInr: 'budgetInr',
   location: 'location',
   propertyType: 'propertyType',
+  configuration: 'configuration',
+  purchasePurpose: 'purchasePurpose',
+  buyingTimeline: 'buyingTimeline',
   leadStatus: 'leadStatus',
   leadScore: 'leadScore',
   leadPriority: 'leadPriority',
   leadSource: 'leadSource',
   nextQuestion: 'nextQuestion',
+  assignedToId: 'assignedToId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type LeadScalarFieldEnum = (typeof LeadScalarFieldEnum)[keyof typeof LeadScalarFieldEnum]
+
+
+export const LeadNoteScalarFieldEnum = {
+  id: 'id',
+  leadId: 'leadId',
+  text: 'text',
+  author: 'author',
+  createdAt: 'createdAt'
+} as const
+
+export type LeadNoteScalarFieldEnum = (typeof LeadNoteScalarFieldEnum)[keyof typeof LeadNoteScalarFieldEnum]
 
 
 export const ConversationSessionScalarFieldEnum = {
