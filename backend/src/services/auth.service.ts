@@ -20,7 +20,12 @@ const formatSession = (
     id: string; fullName: string; email: string; phone: string | null;
     role: string; emailVerified: boolean; businessId: string;
   },
-  business: { id: string; name: string; industry: string },
+  business: {
+    id: string; name: string; industry: string; email: string | null; phone: string | null;
+    website: string | null; address: string | null; city: string | null; state: string | null;
+    employees: string | null; salesExecutives: string | null; propertyCategories: string[];
+    onboardingCompleted: boolean;
+  },
 ) => ({
   token: generateToken(user),
   user: {
