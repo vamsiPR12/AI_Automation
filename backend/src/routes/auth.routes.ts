@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { registerUser, loginUser, createAndSendVerificationCode, verifyUserEmail } from "../services/auth.service.js";
+import { registerUser, loginUser, createAndSendVerificationCode, verifyUserEmail, completeBusinessOnboarding } from "../services/auth.service.js";
 import { authenticateToken, type AuthenticatedRequest } from "../middleware/auth.middleware.js";
 import { prisma } from "../lib/prisma.js";
 
@@ -98,6 +98,55 @@ router.post("/resend-verification", authenticateToken, async (req: Authenticated
     console.error("Resend verification error:", error);
     const message = error instanceof Error ? error.message : "Unable to resend verification code";
     return res.status(503).json({ success: false, message });
+  }
+});
+
+router.post("/business/onboarding", authenticateToken, async (req: AuthenticatedRequest, res) => {
+  try {
+    if (req.user!.role !== "business_owner") {
+      return res.status(403).json({ success: false, message: "Only the company Master Admin can complete business onboarding." });
+    }
+    const { business, employees, salesExecutives, operatingCity, propertyCategories } = req.body ?? {};
+    if (
+      !business || typeof business !== "object" ||
+      typeof business.name !== "string" || !business.name.trim() ||
+      typeof business.type !== "string" || !business.type.trim() ||
+      typeof business.email !== "string" || !business.email.trim() ||
+      typeof business.phone !== "string" || !business.phone.trim() ||
+      typeof business.website !== "string" ||
+      typeof business.address !== "string" || !business.address.trim() ||
+      typeof business.city !== "string" || !business.city.trim() ||
+      typeof business.state !== "string" || !business.state.trim() ||
+      typeof employees !== "string" || !employees ||
+      typeof salesExecutives !== "string" || !salesExecutives ||
+      typeof operatingCity !== "string" || !operatingCity.trim() ||
+      !Array.isArray(propertyCategories) || propertyCategories.length === 0 ||
+      !propertyCategories.every((item: unknown) => typeof item === "string" && item.trim())
+    ) {
+      return res.status(400).json({ success: false, message: "Please provide all required business onboarding details." });
+    }
+    const session = await completeBusinessOnboarding(req.user!.userId, {
+      name: business.name,
+      type: business.type,
+      email: business.email,
+      phone: business.phone,
+      website: business.website,
+      address: business.address,
+      city: business.city,
+      state: business.state,
+      employees,
+      salesExecutives,
+      operatingCity,
+      propertyCategories,
+    });
+    return res.status(200).json({ success: true, data: session, message: "Business onboarding completed." });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Unable to complete onboarding";
+    if (message === "Verify your email before completing onboarding" || message === "User not found or inactive") {
+      return res.status(403).json({ success: false, message });
+    }
+    console.error("Business onboarding error:", error);
+    return res.status(500).json({ success: false, message: "Unable to complete onboarding" });
   }
 });
 
