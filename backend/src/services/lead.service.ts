@@ -248,8 +248,8 @@ export async function deleteLead(id: string, businessId: string) {
   return true;
 }
 
-export async function addLeadNote(id: string, businessId: string, text: string, author: string) {
-  const lead = await prisma.lead.findFirst({ where: { id, businessId }, select: { id: true } });
+export async function addLeadNote(id: string, businessId: string, text: string, author: string, assignedToId?: string) {
+  const lead = await prisma.lead.findFirst({ where: { id, businessId, ...(assignedToId ? { assignedToId } : {}) }, select: { id: true } });
   if (!lead) return null;
   await prisma.leadNote.create({ data: { leadId: id, text, author } });
   return getLeadById(id, businessId);
