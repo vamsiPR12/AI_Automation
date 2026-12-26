@@ -90,7 +90,7 @@ router.post("/:id/notes", async (req: AuthenticatedRequest, res: Response) => {
     const text = req.body?.text;
     if (typeof id !== "string" || !isValidUuid(id)) return res.status(400).json({ success: false, error: "Valid lead UUID is required" });
     if (typeof text !== "string" || !text.trim() || text.length > 5000) return res.status(400).json({ success: false, error: "Note must contain 1 to 5000 characters" });
-    const lead = await addLeadNote(id, businessId(req), text.trim(), req.user!.userId);
+    const lead = await addLeadNote(id, businessId(req), text.trim(), req.user!.userId, visibleAssignee(req));
     if (!lead) return res.status(404).json({ success: false, error: "Lead not found" });
     return res.status(201).json({ success: true, data: lead });
   } catch (error) { return respondError(res, error); }
@@ -117,7 +117,10 @@ router.post("/", async (req: AuthenticatedRequest, res: Response) => {
     if (body.priority !== undefined && !allowedPriorities.includes(body.priority)) return res.status(400).json({ success: false, error: "Invalid lead priority" });
     if (body.source !== undefined && !allowedSources.includes(body.source)) return res.status(400).json({ success: false, error: "Invalid lead source" });
     if (body.budget !== undefined && body.budget !== null && (!Number.isSafeInteger(body.budget) || body.budget < 0)) return res.status(400).json({ success: false, error: "Budget must be a non-negative INR integer" });
-    const lead = await createCrmLead(body, businessId(req));
+    const lead = await createCrmLead(
+      isSalesExecutive(req) ? { ...body, assignedToId: req.user!.userId } : body,
+      businessId(req)
+    );
     return res.status(201).json({ success: true, data: lead });
   } catch (error) { return respondError(res, error); }
 });
