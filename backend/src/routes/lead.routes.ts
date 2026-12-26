@@ -46,7 +46,16 @@ router.get("/", async (req: AuthenticatedRequest, res: Response) => {
     const status = typeof req.query.status === "string" ? req.query.status : undefined;
     const priority = typeof req.query.priority === "string" ? req.query.priority : undefined;
     const search = typeof req.query.search === "string" ? req.query.search.trim() : undefined;
-    const result = await getAllLeads({ businessId: businessId(req), page, limit, ...(status ? { status } : {}), ...(priority ? { priority } : {}), ...(search ? { search } : {}), ...(visibleAssignee(req) ? { assignedToId: visibleAssignee(req) } : {}) });
+    const assigneeId = visibleAssignee(req);
+    const result = await getAllLeads({
+      businessId: businessId(req),
+      page,
+      limit,
+      ...(status ? { status } : {}),
+      ...(priority ? { priority } : {}),
+      ...(search ? { search } : {}),
+      ...(assigneeId ? { assignedToId: assigneeId } : {}),
+    });
     return res.json({ success: true, data: result.leads, pagination: result.pagination });
   } catch (error) { return respondError(res, error); }
 });
