@@ -181,9 +181,24 @@ model User {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  business      Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
-  assignedLeads Lead[]   @relation("LeadAssignee")
+  business          Business                @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  assignedLeads     Lead[]                  @relation("LeadAssignee")
+  emailVerification EmailVerification?
 
   @@index([businessId])
   @@index([role])
+}
+
+model EmailVerification {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  codeHash  String
+  expiresAt DateTime
+  attempts  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
 }
