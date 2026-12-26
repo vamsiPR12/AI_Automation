@@ -73,6 +73,57 @@ const leadInclude = {
   activities: { orderBy: { changedAt: "desc" as const }, take: 1 },
 };
 
+type CrmLeadRecord = {
+  id: string;
+  customerName: string | null;
+  customerPhone: string | null;
+  customerEmail: string | null;
+  location: string | null;
+  propertyType: string | null;
+  configuration: string | null;
+  budgetInr: number | null;
+  purchasePurpose: string | null;
+  buyingTimeline: string | null;
+  leadSource: string;
+  leadScore: number;
+  leadPriority: string;
+  leadStatus: string;
+  assignedToId: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+  notes: Array<{ id: string; text: string; author: string; createdAt: Date }>;
+  activities: Array<{ changedAt: Date }>;
+};
+
+function toCrmLead(lead: CrmLeadRecord) {
+  return {
+    id: lead.id,
+    name: lead.customerName ?? "",
+    phone: lead.customerPhone ?? "",
+    email: lead.customerEmail ?? "",
+    location: lead.location ?? "",
+    propertyType: lead.propertyType,
+    configuration: lead.configuration,
+    budget: lead.budgetInr,
+    purchasePurpose: lead.purchasePurpose,
+    buyingTimeline: lead.buyingTimeline,
+    source: lead.leadSource,
+    score: lead.leadScore,
+    priority: lead.leadPriority,
+    status: lead.leadStatus,
+    assignedToId: lead.assignedToId,
+    createdAt: lead.createdAt.toISOString(),
+    lastActivityAt: (lead.activities[0]?.changedAt ?? lead.updatedAt).toISOString(),
+    notes: lead.notes.map((note) => ({
+      id: note.id,
+      text: note.text,
+      author: note.author,
+      createdAt: note.createdAt.toISOString(),
+    })),
+    aiInsights: null,
+  };
+}
+
 export async function getAllLeads(filters: LeadFilters) {
   const { businessId, page, limit, status, priority, search } = filters;
   const where = {
@@ -92,11 +143,12 @@ export async function getAllLeads(filters: LeadFilters) {
     prisma.lead.findMany({ where, include: leadInclude, orderBy: { createdAt: "desc" }, skip: (page - 1) * limit, take: limit }),
     prisma.lead.count({ where }),
   ]);
-  return { leads, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } };
+  return { leads: leads.map(toCrmLead), pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } };
 }
 
 export async function getLeadById(id: string, businessId: string) {
-  return prisma.lead.findFirst({ where: { id, businessId }, include: { notes: { orderBy: { createdAt: "desc" } }, activities: { orderBy: { changedAt: "desc" } } } });
+  const lead = await prisma.lead.findFirst({ where: { id, businessId }, include: { notes: { orderBy: { createdAt: "desc" } }, activities: { orderBy: { changedAt: "desc" } } } });
+  return lead ? toCrmLead(lead) : null;
 }
 
 export interface CrmLeadInput {
