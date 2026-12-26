@@ -100,11 +100,22 @@ model ConversationSession {
 }
 
 model Business {
-  id        String   @id @default(uuid())
-  name      String
-  industry  String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id                 String   @id @default(uuid())
+  name               String
+  industry           String
+  email              String?
+  phone              String?
+  website            String?
+  address            String?
+  city               String?
+  state              String?
+  employees          String?
+  salesExecutives    String?
+  operatingCity      String?
+  propertyCategories String[] @default([])
+  onboardingCompleted Boolean @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
 
   knowledgeDocuments KnowledgeDocument[]
   properties         PropertyInventory[]
