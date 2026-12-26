@@ -38,8 +38,6 @@ router.post("/", async (req: AuthenticatedRequest, res: Response) => {
     } = req.body;
 
     if (
-      typeof businessId !== "string" ||
-      !businessId.trim() ||
       typeof propertyType !== "string" ||
       !propertyType.trim() ||
       typeof location !== "string" ||
