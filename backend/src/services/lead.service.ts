@@ -229,9 +229,13 @@ export async function updateLeadStatus(id: string, businessId: string, status: s
     const existing = await tx.lead.findFirst({ where: { id, businessId } });
     if (!existing) return null;
     if (existing.leadStatus === status) return existing;
-    const updated = await tx.lead.update({ where: { id }, data: { leadStatus: status } });
+    await tx.lead.update({ where: { id }, data: { leadStatus: status } });
     await tx.leadActivity.create({ data: { leadId: id, previousStatus: existing.leadStatus, newStatus: status } });
-    return updated;
+    const refreshed = await tx.lead.findFirst({
+      where: { id, businessId },
+      include: { notes: { orderBy: { createdAt: "desc" } }, activities: { orderBy: { changedAt: "desc" } } },
+    });
+    return refreshed ? toCrmLead(refreshed) : null;
   });
 }
 
