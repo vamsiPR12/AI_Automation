@@ -1,6 +1,7 @@
 import { saveDocumentChunks } from "../services/document-chunking.service.js";
 import { Router } from "express";
-import type { Request, Response } from "express";
+import type { Response } from "express";
+import { authenticateToken, type AuthenticatedRequest } from "../middleware/auth.middleware.js";
 import { uploadKnowledgeFile } from "../middleware/upload.middleware.js";
 import { extractTextFromFile } from "../services/document-extraction.service.js";
 
@@ -15,13 +16,19 @@ import {
 } from "../services/knowledge.service.js";
 
 const router = Router();
+router.use(authenticateToken);
+const companyId = (req: AuthenticatedRequest) => req.user!.businessId;
+const canManageKnowledge = (req: AuthenticatedRequest) => ["business_owner", "administrator", "manager"].includes(req.user!.role);
+const requireKnowledgeManager = (req: AuthenticatedRequest, res: Response) => { if (!canManageKnowledge(req)) { res.status(403).json({ success: false, message: "You do not have permission to manage company knowledge documents" }); return false; } return true; };
 // Upload PDF or TXT knowledge document
 router.post(
   "/upload",
   uploadKnowledgeFile.single("file"),
-  async (req: Request, res: Response) => {
+  async (req: AuthenticatedRequest, res: Response) => {
     try {
-      const { businessId, category } = req.body;
+      if (!requireKnowledgeManager(req, res)) return;
+      const { category } = req.body;
+      const businessId = companyId(req);
       const file = req.file;
 
       if (!businessId?.trim() || !category?.trim()) {
@@ -77,9 +84,11 @@ const chunkCount = await saveDocumentChunks(
 );
 
 // Create a knowledge document
-router.post("/", async (req: Request, res: Response) => {
+router.post("/", async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const { businessId, title, content, category } = req.body;
+    if (!requireKnowledgeManager(req, res)) return;
+    const { title, content, category } = req.body ?? {};
+    const businessId = companyId(req);
 
     if (
       !businessId?.trim() ||
@@ -119,11 +128,12 @@ return res.status(result.created ? 201 : 200).json({
 
 // Get all knowledge documents for a business
 
-router.get("/business/:businessId", async (req: Request, res: Response) => {
+router.get("/business/:businessId", async (req: AuthenticatedRequest, res: Response) => {
   try {
-    const businessId = req.params.businessId;
+    const requestedBusinessId = req.params.businessId;
+    const businessId = companyId(req);
 
-    if (typeof businessId !== "string" || !businessId.trim()) {
+    if (typeof requestedBusinessId !== "string" || requestedBusinessId !== businessId) {
       return res.status(400).json({
         success: false,
         message: "Valid business ID is required",
@@ -239,7 +249,7 @@ router.get("/search/:businessId", async (req, res) => {
 
 
 // Get one document
-router.get("/:documentId", async (req: Request, res: Response) => {
+router.get("/:documentId", async (req: AuthenticatedRequest, res: Response) => {
   try {
    const documentId = req.params.documentId;
 
@@ -249,9 +259,7 @@ if (typeof documentId !== "string" || !documentId.trim()) {
     message: "Valid document ID is required",
   });
 }
-    const businessId = req.query.businessId;
-
-    if (typeof businessId !== "string" || !businessId.trim()) {
+    const businessId = companyId(req);
       return res.status(400).json({
         success: false,
         message: "businessId is required as a query parameter",
@@ -285,7 +293,7 @@ if (typeof documentId !== "string" || !documentId.trim()) {
 });
 
 // Update a document
-router.patch("/:documentId", async (req: Request, res: Response) => {
+router.patch("/:documentId", async (req: AuthenticatedRequest, res: Response) => {
   try {
    const documentId = req.params.documentId;
 
@@ -295,7 +303,9 @@ if (typeof documentId !== "string" || !documentId.trim()) {
     message: "Valid document ID is required",
   });
 }
-    const { businessId, title, content, category, isActive } = req.body;
+    if (!requireKnowledgeManager(req, res)) return;
+    const { title, content, category, isActive } = req.body ?? {};
+    const businessId = companyId(req);
 
     if (!businessId?.trim()) {
       return res.status(400).json({
@@ -333,7 +343,7 @@ if (typeof documentId !== "string" || !documentId.trim()) {
 });
 
 // Delete a document
-router.delete("/:documentId", async (req: Request, res: Response) => {
+router.delete("/:documentId", async (req: AuthenticatedRequest, res: Response) => {
   try {
     const documentId = req.params.documentId;
 
@@ -343,9 +353,8 @@ if (typeof documentId !== "string" || !documentId.trim()) {
     message: "Valid document ID is required",
   });
 }
-    const businessId = req.query.businessId;
-
-    if (typeof businessId !== "string" || !businessId.trim()) {
+    if (!requireKnowledgeManager(req, res)) return;
+    const businessId = companyId(req);
       return res.status(400).json({
         success: false,
         message: "businessId is required as a query parameter",
