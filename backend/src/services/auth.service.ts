@@ -29,9 +29,11 @@ const formatSession = (
   },
   business: {
     id: business.id, name: business.name, type: business.industry,
-    email: user.email, phone: user.phone ?? "", website: "", address: "",
-    city: "", state: "", employees: "", salesExecutives: "",
-    propertyCategories: [], onboardingCompleted: false,
+    email: business.email ?? user.email, phone: business.phone ?? user.phone ?? "",
+    website: business.website ?? "", address: business.address ?? "",
+    city: business.city ?? "", state: business.state ?? "",
+    employees: business.employees ?? "", salesExecutives: business.salesExecutives ?? "",
+    propertyCategories: business.propertyCategories, onboardingCompleted: business.onboardingCompleted,
   },
 });
 
@@ -130,6 +132,48 @@ export async function registerUser(data: {
     return { user, business };
   });
   return formatSession(result.user, result.business);
+}
+
+export async function completeBusinessOnboarding(userId: string, data: {
+  name: string;
+  type: string;
+  email: string;
+  phone: string;
+  website: string;
+  address: string;
+  city: string;
+  state: string;
+  employees: string;
+  salesExecutives: string;
+  operatingCity: string;
+  propertyCategories: string[];
+}) {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    include: { business: true },
+  });
+  if (!user || !user.active) throw new Error("User not found or inactive");
+  if (!user.emailVerified) throw new Error("Verify your email before completing onboarding");
+
+  const business = await prisma.business.update({
+    where: { id: user.businessId },
+    data: {
+      name: data.name.trim(),
+      industry: data.type.trim(),
+      email: data.email.trim().toLowerCase(),
+      phone: data.phone.trim(),
+      website: data.website.trim() || null,
+      address: data.address.trim(),
+      city: data.city.trim(),
+      state: data.state.trim(),
+      employees: data.employees,
+      salesExecutives: data.salesExecutives,
+      operatingCity: data.operatingCity.trim(),
+      propertyCategories: data.propertyCategories,
+      onboardingCompleted: true,
+    },
+  });
+  return formatSession(user, business);
 }
 
 export async function loginUser(data: { email: string; password: string }) {
