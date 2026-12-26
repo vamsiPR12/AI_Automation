@@ -1,6 +1,7 @@
 
 import { Router } from "express";
-import type { Request, Response } from "express";
+import type { Response } from "express";
+import { authenticateToken, type AuthenticatedRequest } from "../middleware/auth.middleware.js";
 import {
   createInventory,
   getBusinessInventory,
@@ -9,12 +10,24 @@ import {
   reserveInventoryUnits,
 } from "../services/inventory.service.js";
 const router = Router();
+router.use(authenticateToken);
+
+const companyId = (req: AuthenticatedRequest) => req.user!.businessId;
+const canManageInventory = (req: AuthenticatedRequest) =>
+  ["business_owner", "administrator", "manager"].includes(req.user!.role);
+const requireInventoryManager = (req: AuthenticatedRequest, res: Response) => {
+  if (!canManageInventory(req)) {
+    res.status(403).json({ success: false, message: "You do not have permission to manage property inventory" });
+    return false;
+  }
+  return true;
+};
 
 // Create property inventory
-router.post("/", async (req: Request, res: Response) => {
+router.post("/", async (req: AuthenticatedRequest, res: Response) => {
   try {
+    if (!requireInventoryManager(req, res)) return;
     const {
-      businessId,
       propertyType,
       location,
       price,
@@ -40,7 +53,7 @@ router.post("/", async (req: Request, res: Response) => {
     }
 
     const inventory = await createInventory({
-      businessId,
+      businessId: companyId(req),
       propertyType,
       location,
       price,
@@ -70,20 +83,20 @@ router.post("/", async (req: Request, res: Response) => {
 
 // Get inventory for a business
 router.get("/business/:businessId", async (
-  req: Request,
+  req: AuthenticatedRequest,
   res: Response
 ) => {
   try {
-    const businessId = req.params.businessId;
+    const requestedBusinessId = req.params.businessId;
 
-if (typeof businessId !== "string" || !businessId.trim()) {
+if (typeof requestedBusinessId !== "string" || requestedBusinessId !== companyId(req)) {
   return res.status(400).json({
     success: false,
     message: "Valid Business ID is required",
   });
 }
 
-    const inventory = await getBusinessInventory(businessId);
+    const inventory = await getBusinessInventory(companyId(req));
 
     return res.status(200).json({
       success: true,
@@ -102,12 +115,15 @@ if (typeof businessId !== "string" || !businessId.trim()) {
 
 
 router.patch("/:inventoryId", async (
-  req: Request,
+  req: AuthenticatedRequest,
   res: Response
 ) => {
   try {
     const inventoryId = req.params.inventoryId;
-    const { businessId, ...updates } = req.body;
+    if (!requireInventoryManager(req, res)) return;
+    const updates = { ...(req.body ?? {}) };
+    delete updates.businessId;
+    const businessId = companyId(req);
 
     if (
       typeof inventoryId !== "string" ||
@@ -184,18 +200,17 @@ router.patch("/:inventoryId", async (
 
 
 router.delete("/:inventoryId", async (
-  req: Request,
+  req: AuthenticatedRequest,
   res: Response
 ) => {
   try {
     const inventoryId = req.params.inventoryId;
-    const { businessId } = req.body;
+    if (!requireInventoryManager(req, res)) return;
+    const businessId = companyId(req);
 
     if (
       typeof inventoryId !== "string" ||
-      !inventoryId.trim() ||
-      typeof businessId !== "string" ||
-      !businessId.trim()
+      !inventoryId.trim()
     ) {
       return res.status(400).json({
         success: false,
@@ -227,18 +242,18 @@ router.delete("/:inventoryId", async (
 
 
 router.post("/:inventoryId/reserve", async (
-  req: Request,
+  req: AuthenticatedRequest,
   res: Response
 ) => {
   try {
     const inventoryId = req.params.inventoryId;
-    const { businessId, quantity } = req.body;
+    if (!requireInventoryManager(req, res)) return;
+    const { quantity } = req.body ?? {};
+    const businessId = companyId(req);
 
     if (
       typeof inventoryId !== "string" ||
-      !inventoryId.trim() ||
-      typeof businessId !== "string" ||
-      !businessId.trim()
+      !inventoryId.trim()
     ) {
       return res.status(400).json({
         success: false,
