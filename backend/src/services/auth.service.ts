@@ -189,5 +189,21 @@ export async function loginUser(data: { email: string; password: string }) {
   if (!user || !user.active) throw new Error("Invalid email or password");
   const passwordMatches = await bcrypt.compare(data.password, user.passwordHash);
   if (!passwordMatches) throw new Error("Invalid email or password");
+
+  // Development-only convenience for local testing when Resend's test sender
+  // cannot deliver to employee email addresses. Never bypass verification in production.
+  if (
+    !user.emailVerified &&
+    process.env.NODE_ENV !== "production" &&
+    process.env.DEV_SKIP_EMAIL_VERIFICATION === "true"
+  ) {
+    const verifiedUser = await prisma.user.update({
+      where: { id: user.id },
+      data: { emailVerified: true },
+      include: { business: true },
+    });
+    return formatSession(verifiedUser, verifiedUser.business);
+  }
+
   return formatSession(user, user.business);
 }
