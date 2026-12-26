@@ -66,6 +66,7 @@ export interface LeadFilters {
   status?: string;
   priority?: string;
   search?: string;
+  assignedToId?: string;
 }
 
 const leadInclude = {
@@ -125,9 +126,10 @@ function toCrmLead(lead: CrmLeadRecord) {
 }
 
 export async function getAllLeads(filters: LeadFilters) {
-  const { businessId, page, limit, status, priority, search } = filters;
+  const { businessId, page, limit, status, priority, search, assignedToId } = filters;
   const where = {
     businessId,
+    ...(assignedToId ? { assignedToId } : {}),
     ...(status ? { leadStatus: status } : {}),
     ...(priority ? { leadPriority: priority } : {}),
     ...(search ? {
@@ -146,8 +148,8 @@ export async function getAllLeads(filters: LeadFilters) {
   return { leads: leads.map(toCrmLead), pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } };
 }
 
-export async function getLeadById(id: string, businessId: string) {
-  const lead = await prisma.lead.findFirst({ where: { id, businessId }, include: { notes: { orderBy: { createdAt: "desc" } }, activities: { orderBy: { changedAt: "desc" } } } });
+export async function getLeadById(id: string, businessId: string, assignedToId?: string) {
+  const lead = await prisma.lead.findFirst({ where: { id, businessId, ...(assignedToId ? { assignedToId } : {}) }, include: { notes: { orderBy: { createdAt: "desc" } }, activities: { orderBy: { changedAt: "desc" } } } });
   return lead ? toCrmLead(lead) : null;
 }
 
@@ -262,17 +264,17 @@ function toActivity(leadId: string, leadName: string, activity: { id: string; pr
   };
 }
 
-export async function getLeadActivities(leadId: string, businessId: string) {
-  const lead = await prisma.lead.findFirst({ where: { id: leadId, businessId }, include: { activities: { orderBy: { changedAt: "desc" } }, notes: { orderBy: { createdAt: "desc" } } } });
+export async function getLeadActivities(leadId: string, businessId: string, assignedToId?: string) {
+  const lead = await prisma.lead.findFirst({ where: { id: leadId, businessId, ...(assignedToId ? { assignedToId } : {}) }, include: { activities: { orderBy: { changedAt: "desc" } }, notes: { orderBy: { createdAt: "desc" } } } });
   if (!lead) return null;
   const statusEvents = lead.activities.map((a) => toActivity(lead.id, lead.customerName ?? "Unknown lead", a));
   const noteEvents = lead.notes.map((n) => ({ id: n.id, leadId: lead.id, leadName: lead.customerName ?? "Unknown lead", type: "note_added", description: n.text, actor: n.author, createdAt: n.createdAt }));
   return [...statusEvents, ...noteEvents].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 }
 
-export async function getRecentLeadActivities(businessId: string, limit = 10) {
+export async function getRecentLeadActivities(businessId: string, limit = 10, assignedToId?: string) {
   const [activities, notes] = await Promise.all([
-    prisma.leadActivity.findMany({ where: { lead: { businessId } }, take: limit, orderBy: { changedAt: "desc" }, include: { lead: { select: { id: true, customerName: true } } } }),
+    prisma.leadActivity.findMany({ where: { lead: { businessId, ...(assignedToId ? { assignedToId } : {}) } }, take: limit, orderBy: { changedAt: "desc" }, include: { lead: { select: { id: true, customerName: true } } } }),
     prisma.leadNote.findMany({ where: { lead: { businessId } }, take: limit, orderBy: { createdAt: "desc" }, include: { lead: { select: { id: true, customerName: true } } } }),
   ]);
   const events = [
