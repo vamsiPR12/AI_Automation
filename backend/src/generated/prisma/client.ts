@@ -91,3 +91,8 @@ export type KnowledgeChunk = Prisma.KnowledgeChunkModel
  * 
  */
 export type User = Prisma.UserModel
+/**
+ * Model EmailVerification
+ * 
+ */
+export type EmailVerification = Prisma.EmailVerificationModel

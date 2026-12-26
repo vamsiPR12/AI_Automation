@@ -60,7 +60,8 @@ export const ModelName = {
   KnowledgeDocument: 'KnowledgeDocument',
   PropertyInventory: 'PropertyInventory',
   KnowledgeChunk: 'KnowledgeChunk',
-  User: 'User'
+  User: 'User',
+  EmailVerification: 'EmailVerification'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -156,6 +157,17 @@ export const BusinessScalarFieldEnum = {
   id: 'id',
   name: 'name',
   industry: 'industry',
+  email: 'email',
+  phone: 'phone',
+  website: 'website',
+  address: 'address',
+  city: 'city',
+  state: 'state',
+  employees: 'employees',
+  salesExecutives: 'salesExecutives',
+  operatingCity: 'operatingCity',
+  propertyCategories: 'propertyCategories',
+  onboardingCompleted: 'onboardingCompleted',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -220,6 +232,19 @@ export const UserScalarFieldEnum = {
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const EmailVerificationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  codeHash: 'codeHash',
+  expiresAt: 'expiresAt',
+  attempts: 'attempts',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmailVerificationScalarFieldEnum = (typeof EmailVerificationScalarFieldEnum)[keyof typeof EmailVerificationScalarFieldEnum]
 
 
 export const SortOrder = {
